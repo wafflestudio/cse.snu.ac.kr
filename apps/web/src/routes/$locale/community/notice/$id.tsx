@@ -19,7 +19,11 @@ import { stripHtml, truncateDescription } from '@/utils/string';
 function NoticeDetailPage() {
   const notice = Route.useLoaderData();
 
-  const { t, locale, localizedPath } = useLanguage({ 조회: 'Views' });
+  const { t, locale, localizedPath } = useLanguage({
+    작성자: 'Author',
+    '작성 날짜': 'Date',
+    조회수: 'Views',
+  });
   const subNav = useCommunitySubNav();
   const navigate = useNavigate();
   useCountView('notice', notice.id);
@@ -55,14 +59,19 @@ function NoticeDetailPage() {
       <PostDetail
         title={notice.title}
         meta={[
-          notice.author,
-          dayjs(notice.createdAt)
-            .locale(locale)
-            .format('YYYY/M/DD (ddd) A hh:mm'),
+          <p key="author">
+            {t('작성자')}: {notice.author}
+          </p>,
+          <p key="date">
+            {t('작성 날짜')}:{' '}
+            {dayjs(notice.createdAt)
+              .locale(locale)
+              .format('YYYY/M/DD (ddd) A hh:mm')}
+          </p>,
           // 조회 때마다 늘어 정규화가 안 된다 — E2E 가 마스킹하는 지점.
-          <span key="views" data-testid="view-count">
-            {t('조회')} {notice.viewCount.toLocaleString()}
-          </span>,
+          <p key="views" data-testid="view-count">
+            {t('조회수')} {notice.viewCount.toLocaleString()}
+          </p>,
         ]}
         attachments={notice.attachments ?? []}
         // 서버에서 랜덤 순서로 오는 듯해 정렬한다.

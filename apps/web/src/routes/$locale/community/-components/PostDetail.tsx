@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Attachments from '@/components/ui/Attachments';
 import Node from '@/components/ui/Nodes';
 import { Tag } from '@/components/ui/Tag';
@@ -8,7 +8,7 @@ import type { Attachment } from '@/types/api';
 // 흰 머리 띠(제목·정보 줄) + 옅은 회색 본문 띠(첨부 → 본문 → 주황 선 → 태그 → 이전·다음 글·버튼 줄). 묶음 사이 48.
 interface PostDetailProps {
   title: string;
-  // 정보 줄: 가운뎃점으로 잇는다. 조회수처럼 E2E 가 가리는 값은 요소 그대로 넘긴다.
+  // 정보 줄: 이름표를 붙인 항목을 띄어 늘어놓는다. 조회수처럼 E2E 가 가리는 값은 요소 그대로 넘긴다.
   meta: ReactNode[];
   attachments?: Attachment[];
   tags?: { label: string; href: string }[];
@@ -29,14 +29,9 @@ export default function PostDetail({
       <div className="flex flex-col gap-2 page-gutter-x py-8">
         <h2 className="type-section">{title}</h2>
         {meta.length > 0 && (
-          <p className="type-meta text-neutral-500">
-            {meta.map((item, i) => (
-              <Fragment key={i}>
-                {i > 0 && ' · '}
-                {item}
-              </Fragment>
-            ))}
-          </p>
+          <div className="flex flex-wrap gap-x-6 gap-y-1 type-meta text-neutral-500">
+            {meta}
+          </div>
         )}
       </div>
 
