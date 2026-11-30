@@ -24,8 +24,12 @@ function SeminarDetailPage() {
   const { t, locale, localizedPath } = useLanguage({
     세미나: 'Seminars',
     소식: 'Community',
-    연사: 'Speaker',
+    이름: 'Name',
+    소속: 'Affiliation',
     주최: 'Host',
+    날짜: 'Date',
+    위치: 'Location',
+    직함: 'Title',
     요약: 'Summary',
     '연사 소개': 'Speaker Introduction',
   });
@@ -65,12 +69,7 @@ function SeminarDetailPage() {
     >
       <PostDetail
         title={seminar.title}
-        // 언제·어디서·누가 여는지는 제목 바로 아래 정보 줄로.
-        meta={[
-          formatStartEndDate(seminar.startDate, seminar.endDate, locale),
-          seminar.location,
-          `${t('주최')} ${seminar.host}`,
-        ]}
+        meta={[]}
         attachments={seminar.attachments ?? []}
         footer={
           <PostFooter
@@ -82,45 +81,57 @@ function SeminarDetailPage() {
           />
         }
       >
-        {/* 대표 이미지는 오른쪽에 띄우고 글이 감싸 흐른다(모바일은 위) — 새 소식 본문 이미지와 같다.
-            이미지 아래부터는 글이 다시 읽기 폭(640)까지 넓어진다. */}
-        <div className="flow-root">
-          {seminar.imageURL && (
-            <div className="relative mb-8 w-full sm:float-right sm:ml-8 sm:w-60">
-              <Image
-                alt="대표 이미지"
-                src={seminar.imageURL}
-                sizes="(min-width: 1024px) 240px, 100vw"
-                className="aspect-square w-full object-contain"
-              />
+        <div className="flex flex-col-reverse justify-between gap-6 type-ui sm:flex-row">
+          <div className="flex flex-col gap-3">
+            <div>
+              {t('이름')}:{' '}
+              <LinkOrText href={seminar.speakerURL}>{seminar.name}</LinkOrText>
             </div>
-          )}
-
-          {/* 연사도 요약·연사 소개와 같은 소제목 + 본문 짜임. */}
-          <div className="mb-2 type-item">{t('연사')}</div>
-          <p className="type-body">
-            <LinkOrText href={seminar.speakerURL}>{seminar.name}</LinkOrText>
-            {seminar.speakerTitle && ` · ${seminar.speakerTitle}`}
-            {' · '}
-            <LinkOrText href={seminar.affiliationURL}>
-              {seminar.affiliation}
-            </LinkOrText>
-          </p>
-
-          {seminar.description && (
-            <>
-              <div className="mt-12 mb-2 type-item">{t('요약')}</div>
-              <HTMLViewer html={seminar.description} />
-            </>
-          )}
-
-          {seminar.introduction && (
-            <>
-              <div className="mt-12 mb-2 type-item">{t('연사 소개')}</div>
-              <HTMLViewer html={seminar.introduction} />
-            </>
+            {seminar.speakerTitle && (
+              <p>
+                {t('직함')}: {seminar.speakerTitle}
+              </p>
+            )}
+            <div>
+              {t('소속')}:{' '}
+              <LinkOrText href={seminar.affiliationURL}>
+                {seminar.affiliation}
+              </LinkOrText>
+            </div>
+            <div className="mt-8">
+              {t('주최')}: {seminar.host}
+            </div>
+            <div>
+              {t('날짜')}:{' '}
+              {formatStartEndDate(seminar.startDate, seminar.endDate, locale)}
+            </div>
+            <div>
+              {t('위치')}: {seminar.location}
+            </div>
+          </div>
+          {seminar.imageURL && (
+            <Image
+              alt="대표 이미지"
+              src={seminar.imageURL}
+              sizes="(min-width: 1024px) 240px, 100vw"
+              className="aspect-square w-full object-contain sm:h-60 sm:w-60"
+            />
           )}
         </div>
+
+        {seminar.description && (
+          <>
+            <div className="mt-12 mb-2 type-item">{t('요약')}</div>
+            <HTMLViewer html={seminar.description} />
+          </>
+        )}
+
+        {seminar.introduction && (
+          <>
+            <div className="mt-12 mb-2 type-item">{t('연사 소개')}</div>
+            <HTMLViewer html={seminar.introduction} />
+          </>
+        )}
       </PostDetail>
     </PageLayout>
   );
