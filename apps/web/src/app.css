@@ -20,6 +20,19 @@
 @custom-variant dark (&:is(.dark *));
 
 @layer base {
+  /* 초점 표시 한 벌(/design-system/focus): 키보드로 옮겼을 때만 2px 실선을 2px 띄워 그린다.
+     색은 --focus-ring 을 물려받는다 — 어두운 면 틀에 surface-dark, 그 안의 밝은 면에 surface-light. */
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--color-neutral-700));
+    outline-offset: 2px;
+  }
+
+  /* 문서 바탕은 흰색. macOS 크롬은 문서 바탕의 밝기로 스크롤 막대 색을 고르므로, 어두운 바탕이 문서
+     바탕이 되면 밝은 막대가 흰 본문 위에서 보이지 않는다. 어두운 바탕은 __root 의 main 안 층이 깐다. */
+  html {
+    background-color: var(--color-white);
+  }
+
   html,
   body {
     @apply h-full;
@@ -31,14 +44,24 @@
     -webkit-font-smoothing: antialiased;
     /* 피그마와 줄높이가 다른 문제 조정 */
     line-height: 1.2;
+    /* 한국어는 어절 단위로 줄을 바꾼다(글자 중간에서 끊지 않는다). 한 어절이 줄보다 길면(URL 등)
+       그때만 끊는다. anywhere 가 아니라 break-word 인 이유: anywhere 는 최소 폭(min-content)까지
+       줄여 표 칸·flex 항목이 글자 폭으로 쪼그라든다. 좁은 자리에서 긴 URL 이 넘치면 그 요소에만
+       wrap-anywhere 를 붙인다(/design-system/type). */
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 }
 
 @theme {
+  /* 1024px(`sm:`) 부터 데스크톱 틀(왼쪽 내비), 그 아래는 모바일 배치. 서브내비와 그 자리(오른쪽 360px)만
+     1280px(`xl:`) 부터 — 거기서 켜야 본문 폭이 724→720 으로 이어진다(1200 이면 804→640 으로 튄다).
+     md·lg 는 쓰지 않고, xl 은 서브내비 자리에만 쓴다. */
+  --breakpoint-sm: 64rem;
+
   --color-transparent: transparent;
   --color-white: #ffffff;
   --color-neutral-50: #fafafa;
-  --color-neutral-75: #f8f8f8;
   --color-neutral-100: #f5f5f5;
   --color-neutral-200: #e5e5e5;
   --color-neutral-300: #d4d4d4;
@@ -52,7 +75,14 @@
   --color-neutral-950: #0a0a0a;
   --color-main-orange: #ff6914;
   --color-main-orange-dark: #e65817;
-  --color-link: #3c7be4;
+  --color-link: #2867cf;
+  --color-link-hover: #1d4ea3; /* 링크 호버: 같은 파랑을 짙게(흰 바탕 7.9:1) */
+  /* 내비게이션 틀. neutral 단계 밖의 약간 푸른 회색 둘: 모바일 상단 바 / 왼쪽 내비 막대·모바일 메뉴 목록. */
+  --color-chrome-bar: #2d2d30;
+  --color-chrome-menu: #323235;
+
+  /* 그림자는 화면 위에 떠 있는 것(모달·드롭다운·날짜 선택)에만, 이 하나. */
+  --shadow-overlay: 0 4px 20px 0 rgb(0 0 0 / 0.15);
 
   --text-xs: 0.75rem; /* 12px */
   --text-sm: 0.8125rem; /* 13px */
@@ -91,24 +121,107 @@
   }
 }
 
-@keyframes arrowBounce {
-  0%,
-  100% {
-    transform: translateY(-25%);
-    animation-timing-function: cubic-bezier(0.8, 0, 1, 1);
-  }
-  50% {
-    transform: none;
-    animation-timing-function: cubic-bezier(0, 0, 0.2, 1);
+/* 글자 역할. 크기·굵기·줄높이를 한 벌로 묶는다 — 화면에서는 역할 하나를 고르고 크기·굵기·줄높이를
+   따로 쓰지 않는다. 색은 따로 붙인다. 줄간격은 여러 줄로 읽는 본문(type-body, 28px)에만 주고,
+   제목·UI·라벨처럼 컴포넌트 안의 글자는 사이트 기본값 1.2 를 쓴다. 규칙과 근거는 /design-system/type. */
+/* 카테고리 머리의 큰 제목 — 글자 단계 밖의 표시 크기(모바일 32·데스크톱 64). 그 자리 전용. */
+@utility type-display {
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 700;
+  @variant sm {
+    font-size: 4rem;
+    line-height: 1.2;
   }
 }
 
+@utility type-page-title {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+  @variant sm {
+    font-size: 2rem;
+    line-height: 1.2;
+  }
+}
+@utility type-headline {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+@utility type-section {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+@utility type-item {
+  font-size: 1rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+@utility type-body {
+  font-size: 0.875rem;
+  line-height: 1.75rem;
+  font-weight: 400;
+}
+@utility type-ui {
+  font-size: 0.875rem;
+  line-height: 1.2;
+  font-weight: 400;
+}
+@utility type-label {
+  font-size: 0.875rem;
+  line-height: 1.2;
+  font-weight: 500;
+}
+@utility type-meta {
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  font-weight: 400;
+}
 /* 표준 페이지 본문 가로 거터 — 단일 출처.
-   좌 100px(pl-25) / 우 360px(pr-90) / 모바일 20px(px-5). PageLayout 문서값 기준.
+   데스크톱 좌우 100px(px-25), 서브내비가 보이는 1280px 부터 오른쪽 360px(pr-90). 모바일 20px(px-5).
    페이지·섹션은 가로 거터를 인라인 재선언하지 말고 이 클래스를 쓴다(세로 패딩만 각자). */
+/* 입력 칸의 초점 표시(/design-system/focus). field-focus 는 칸 자체, field-focus-within 은 칸을 감싼 틀
+   (검색 칸처럼 input 과 버튼을 한 틀에 담은 것). 흰 면의 칸은 테두리만 짙게 — 링을 두르면 겉보기가 크게 바뀐다.
+   어두운 면 위에 뜬 칸(헤더 검색)은 짙은 테두리가 배경에 묻혀 링을 두른다(field-ring-within). */
+@utility field-focus {
+  &:focus-visible {
+    border-color: var(--field-focus, var(--color-neutral-700));
+  }
+}
+@utility field-focus-within {
+  &:has(:focus-visible) {
+    border-color: var(--field-focus, var(--color-neutral-700));
+  }
+}
+
+/* 초점 링 색을 정하는 면 표시. 가장 가까운 조상의 값이 이긴다(변수 상속). */
+/* 숨긴 입력(sr-only 체크박스·라디오)을 감싼 라벨에 초점 링을 그린다 — 초점은 숨긴 입력에 가서 그대로면 안 보인다. */
+@utility focus-proxy {
+  &:has(:focus-visible) {
+    outline: 2px solid var(--focus-ring, var(--color-neutral-700));
+    outline-offset: 2px;
+  }
+}
+
+@utility field-ring-within {
+  &:has(:focus-visible) {
+    outline: 2px solid var(--focus-ring, var(--color-neutral-700));
+    outline-offset: 2px;
+  }
+}
+
+@utility surface-dark {
+  --focus-ring: var(--color-white);
+}
+@utility surface-light {
+  --focus-ring: var(--color-neutral-700);
+}
+
 @layer components {
   .page-gutter-x {
-    @apply px-5 sm:pl-25 sm:pr-90;
+    @apply px-5 sm:px-25 xl:pr-90;
   }
 
   /* SNU 로고는 흰색·회색·주황 세 가지로만 쓰인다. 인라인 <svg> 로 두면 소수 2178개짜리 path 가
@@ -155,6 +268,17 @@
 }
 .styled-scrollbar::-webkit-scrollbar-track {
   background: transparent;
+}
+
+/* 아이콘(lucide)은 옆 글자의 1.2배다 — 그림이 틀의 약 83%라 그림 높이가 글자와 같아진다.
+   선은 24칸 기준 1.5 로 크기에 비례한다(13px 글자 옆 약 1px — 옆 글자 획과 비슷). base 층이라 size-* 유틸리티로 덮을 수 있다(아이콘만 있는 버튼 등).
+   규칙: /design-system/icon */
+@layer base {
+  svg.lucide {
+    width: 1.2em;
+    height: 1.2em;
+    stroke-width: 1.5;
+  }
 }
 
 /* https://tailwindcss.com/docs/upgrade-guide#buttons-use-the-default-cursor */

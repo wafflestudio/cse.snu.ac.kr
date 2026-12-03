@@ -48,18 +48,20 @@ export default function ResearchCenterEditor({
   return (
     <FormProvider {...formMethods}>
       <Form>
-        <Fieldset title="웹사이트 주소" spacing="8" titleSpacing="2">
+        <Fieldset title="웹사이트 주소">
           <Form.Text name="websiteURL" />
         </Fieldset>
 
-        <LanguagePicker selected={language} onChange={setLanguage} />
-        {language === 'ko' && <Editor language="ko" />}
-        {language === 'en' && <Editor language="en" />}
+        <LanguagePicker selected={language} onChange={setLanguage}>
+          {/* key: 언어를 바꾸면 입력란을 새로 그린다(값은 react-hook-form 에 남는다). */}
+          <Editor key={language} language={language} />
+        </LanguagePicker>
 
         <Form.Action
           onCancel={onCancel}
           onSubmit={handleSubmit(onSubmit)}
           onDelete={onDelete}
+          deleteLabel={`‘${defaultValues?.ko.name}’ 연구 센터`}
         />
       </Form>
     </FormProvider>
@@ -69,11 +71,11 @@ export default function ResearchCenterEditor({
 const Editor = ({ language }: { language: Language }) => {
   return (
     <>
-      <Fieldset title="센터 이름" spacing="8" required>
+      <Fieldset title="센터 이름" required>
         <Form.Text
           name={`${language}.name`}
           options={{
-            required: { value: true, message: '이름을 입력해주세요.' },
+            required: { value: true, message: '이름을 입력해 주세요.' },
           }}
         />
       </Fieldset>
@@ -82,7 +84,7 @@ const Editor = ({ language }: { language: Language }) => {
         <Form.HTML
           name={`${language}.description`}
           options={{
-            required: { value: true, message: '내용을 입력해주세요.' },
+            required: { value: true, message: '내용을 입력해 주세요.' },
           }}
         />
       </Fieldset.HTML>
@@ -90,7 +92,7 @@ const Editor = ({ language }: { language: Language }) => {
       <Fieldset.Image>
         <label
           htmlFor="image"
-          className="mb-3 whitespace-pre-wrap text-sm font-normal tracking-wide text-neutral-500"
+          className="mb-3 whitespace-pre-wrap type-meta tracking-wide text-neutral-500"
         >
           연구 센터 대표 이미지입니다.
         </label>

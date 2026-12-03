@@ -1,4 +1,5 @@
 import { useRouter } from '@tanstack/react-router';
+import { Bookmark } from 'lucide-react';
 import { useEffect, useReducer, useState } from 'react';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import AlertDialog from '@/components/ui/AlertDialog';
@@ -9,7 +10,6 @@ import { useLanguage } from '@/hooks/useLanguage';
 import { GRADE } from '@/routes/$locale/academics/-constants';
 import type { Course } from '@/types/api';
 import { api } from '@/utils/api';
-import BookmarkIcon from './assets/bookmark_icon.svg?react';
 import CourseEditor from './CourseEditor';
 import translations from './translations.json';
 
@@ -34,7 +34,13 @@ export default function CourseDetailModal({
   if (!course) return null;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange} title="교과목 상세">
+    <Dialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="교과목 상세"
+      hideTitle
+      size="lg"
+    >
       <div className="flex flex-col gap-4">
         {isEditMode ? (
           <CourseEditor
@@ -89,7 +95,7 @@ function CourseViewer({
         credit={`${course.credit}${t('학점')}`}
         grade={t(GRADE[course.grade])}
       />
-      <p className="text-md leading-loose">{course[language].description}</p>
+      <p className="type-body">{course[language].description}</p>
 
       <LoginVisible allow="ROLE_STAFF">
         <div className="flex justify-end gap-3">
@@ -105,7 +111,7 @@ function CourseViewer({
       <AlertDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        description={t('삭제하시겠습니까?')}
+        description={`‘${course.ko.name}’ 교과목을 삭제하시겠습니까?\n되돌릴 수 없습니다.`}
         confirmText={t('삭제')}
         onConfirm={handleDelete}
       />
@@ -129,10 +135,10 @@ function CourseHeader({
   grade,
 }: CourseHeaderProps) {
   return (
-    <h4 className="flex flex-wrap items-center gap-2">
-      <BookmarkIcon className="h-[24px] w-[24px]" />
-      <span className="font-bold">{name}</span>
-      <div className="flex items-center divide-x divide-neutral-200 pt-1 text-sm text-neutral-600 [&_span]:px-2">
+    <h4 className="flex flex-wrap items-center gap-2 type-section">
+      <Bookmark className="text-main-orange" fill="currentColor" />
+      <span>{name}</span>
+      <div className="flex items-center divide-x divide-neutral-200 pt-1 type-meta text-neutral-600 [&_span]:px-2">
         <span>{code}</span>
         <span>{classification}</span>
         <span>{credit}</span>

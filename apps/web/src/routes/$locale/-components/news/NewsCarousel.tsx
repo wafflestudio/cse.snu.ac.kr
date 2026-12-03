@@ -1,16 +1,16 @@
 import Autoplay from 'embla-carousel-autoplay';
 import useEmblaCarousel from 'embla-carousel-react';
+import { Pause, Play } from 'lucide-react';
 import type { ButtonHTMLAttributes } from 'react';
 import { useCallback, useEffect, useState } from 'react';
 import type { MainNews } from '@/types/api';
-import PauseIcon from './assets/pause.svg?react';
-import PlayIcon from './assets/play.svg?react';
 import { AUTO_SCROLL_MS, CARD_GAP_TAILWIND } from './constants';
 import NewsCard from './NewsCard';
 
-// 뷰포트 너비 = 보이는 카드 수만큼. >1380px 4장 / ≤1380px 3장.
+// 뷰포트 너비 = 보이는 카드 수만큼. 1380px 초과 4장 / 1280~1380px 3장 / 1024~1279px 2장.
 // 마지막 카드 끝을 0.05rem 잘라 "다음 페이지 있음"을 암시(기존 보정값 유지).
-const VIEWPORT_WIDTH = 'w-[61.15rem] max-[1380px]:w-[45.35rem]';
+// 카드 폭 합 + 좌우 4px — 초점 링(카드 밖 4px)이 잘리지 않을 여유. 여유만큼 음수 여백으로 제자리.
+const VIEWPORT_WIDTH = 'w-[30.05rem] xl:w-[45.85rem] min-[1381px]:w-[61.65rem]';
 
 export default function NewsCarousel({ news }: { news: MainNews[] }) {
   const [emblaRef, emblaApi] = useEmblaCarousel(
@@ -19,7 +19,10 @@ export default function NewsCarousel({ news }: { news: MainNews[] }) {
       slidesToScroll: 4,
       containScroll: 'trimSnaps',
       // 페이지 단위(보이는 카드 수)로 스냅. 뷰포트 너비 변화와 동일 기준(1380px).
-      breakpoints: { '(max-width: 1380px)': { slidesToScroll: 3 } },
+      breakpoints: {
+        '(max-width: 1380px)': { slidesToScroll: 3 },
+        '(max-width: 1279.98px)': { slidesToScroll: 2 },
+      },
     },
     [Autoplay({ delay: AUTO_SCROLL_MS, stopOnInteraction: false })],
   );
@@ -76,7 +79,7 @@ export default function NewsCarousel({ news }: { news: MainNews[] }) {
     <div className="flex flex-col items-center">
       <div
         ref={emblaRef}
-        className={`mx-auto cursor-grab overflow-hidden pb-10 active:cursor-grabbing ${VIEWPORT_WIDTH}`}
+        className={`mx-auto -mt-1 cursor-grab overflow-hidden px-1 pt-1 pb-10 active:cursor-grabbing ${VIEWPORT_WIDTH}`}
       >
         <div className={`flex ${CARD_GAP_TAILWIND}`}>
           {news.map((news) => (
@@ -122,8 +125,13 @@ const PageIndicator = ({
         type="button"
         onClick={toggleScroll}
         aria-label={isScroll ? '자동 스크롤 중지' : '자동 스크롤 시작'}
+        className="p-0.5 text-neutral-300"
       >
-        {isScroll ? <PauseIcon /> : <PlayIcon />}
+        {isScroll ? (
+          <Pause className="size-5" fill="currentColor" />
+        ) : (
+          <Play className="size-5" fill="currentColor" />
+        )}
       </button>
     </div>
   );
@@ -144,7 +152,7 @@ const PageIndicatorDot = ({
     >
       <div
         className={`mx-2 h-2 w-full rounded-full ${
-          isHighlight ? 'bg-[#E65615]' : 'bg-neutral-300'
+          isHighlight ? 'bg-main-orange-dark' : 'bg-neutral-300'
         }`}
       />
     </button>

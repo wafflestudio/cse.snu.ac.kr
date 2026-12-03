@@ -5,14 +5,14 @@ import { pageNumParam } from '@/utils/searchSchema';
 import 'dayjs/locale/ko';
 import type { ReactNode } from 'react';
 import PageLayout from '@/components/layout/PageLayout';
-import Attachments from '@/components/ui/Attachments';
 import HTMLViewer from '@/components/ui/HTMLViewer';
 import Image from '@/components/ui/Image';
-import Node from '@/components/ui/Nodes';
 import { toast, toastError } from '@/components/ui/sonner';
+import { TEXT_LINK } from '@/components/ui/textLink';
 import { useCountView } from '@/hooks/useCountView';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useCommunitySubNav } from '@/hooks/useSubNav';
+import PostDetail from '@/routes/$locale/community/-components/PostDetail';
 import PostFooter from '@/routes/$locale/community/-components/PostFooter';
 import { prepareHtmlForViewer } from '@/serverFns/prepareHtmlForViewer';
 import type { Seminar } from '@/types/api';
@@ -52,7 +52,7 @@ function SeminarDetailPage() {
   const handleDelete = async () => {
     try {
       await api.delete(`v2/seminar/${seminar.id}`);
-      toast.success('게시글을 삭제했습니다.');
+      toast.success('게시물을 삭제했습니다.');
       navigate({ to: localizedPath('/community/seminar') });
     } catch (error) {
       toastError(error);
@@ -62,18 +62,26 @@ function SeminarDetailPage() {
   return (
     <PageLayout
       title={t('세미나')}
-      titleSize="xl"
       pageTitle={pageTitle}
       pageDescription={pageDescription}
       subNav={subNav}
-      padding="none"
+      bands
     >
-      <h2 className="page-gutter-x py-9 text-[1.25rem] font-semibold leading-[1.4]">
-        {seminar.title}
-      </h2>
-      <div className="bg-neutral-50 page-gutter-x pb-36 pt-9">
-        <Attachments files={seminar.attachments ?? []} />
-        <div className="mb-9 flex flex-col-reverse justify-between gap-5 text-md sm:flex-row">
+      <PostDetail
+        title={seminar.title}
+        meta={[]}
+        attachments={seminar.attachments ?? []}
+        footer={
+          <PostFooter
+            post={seminar}
+            listPath="/community/seminar"
+            editPath={`/community/seminar/edit/${seminar.id}`}
+            onDelete={handleDelete}
+            deleteLabel={`‘${seminar.title}’ 세미나`}
+          />
+        }
+      >
+        <div className="flex flex-col-reverse justify-between gap-6 type-ui sm:flex-row">
           <div className="flex flex-col gap-3">
             <div>
               {t('이름')}:{' '}
@@ -90,7 +98,7 @@ function SeminarDetailPage() {
                 {seminar.affiliation}
               </LinkOrText>
             </div>
-            <div className="mt-10">
+            <div className="mt-8">
               {t('주최')}: {seminar.host}
             </div>
             <div>
@@ -105,38 +113,26 @@ function SeminarDetailPage() {
             <Image
               alt="대표 이미지"
               src={seminar.imageURL}
-              // 데스크톱 sm:w-60(240px), 모바일은 좌우 mx-7 을 뺀 폭
-              sizes="(min-width: 640px) 240px, calc(100vw - 3.5rem)"
-              className="object-contain mx-7 aspect-square sm:h-60 sm:w-60"
+              sizes="(min-width: 1024px) 240px, 100vw"
+              className="aspect-square w-full object-contain sm:h-60 sm:w-60"
             />
           )}
         </div>
 
         {seminar.description && (
           <>
-            <div className="mt-10 font-bold">{t('요약')}</div>
+            <div className="mt-12 mb-2 type-item">{t('요약')}</div>
             <HTMLViewer html={seminar.description} />
           </>
         )}
 
         {seminar.introduction && (
           <>
-            <div className="mt-10 font-bold">{t('연사 소개')}</div>
+            <div className="mt-12 mb-2 type-item">{t('연사 소개')}</div>
             <HTMLViewer html={seminar.introduction} />
           </>
         )}
-
-        <div className="h-10" />
-
-        <Node variant="straight" />
-
-        <PostFooter
-          post={seminar}
-          listPath="/community/seminar"
-          editPath={`/community/seminar/edit/${seminar.id}`}
-          onDelete={handleDelete}
-        />
-      </div>
+      </PostDetail>
     </PageLayout>
   );
 }
@@ -151,12 +147,7 @@ const LinkOrText = ({
   if (!href) return <span className="inline">{children}</span>;
 
   return (
-    <a
-      className="text-link hover:underline"
-      href={href}
-      target="_blank"
-      rel="noreferrer"
-    >
+    <a className={TEXT_LINK} href={href}>
       {children}
     </a>
   );

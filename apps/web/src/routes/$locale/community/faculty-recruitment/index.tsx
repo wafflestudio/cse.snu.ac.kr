@@ -32,7 +32,6 @@ function FacultyRecruitmentPage() {
   return (
     <PageLayout
       title={t('신임교수초빙')}
-      titleSize="xl"
       subNav={subNav}
       pageTitle={meta.title}
       pageDescription={meta.description}
@@ -40,7 +39,7 @@ function FacultyRecruitmentPage() {
       <LoginVisible allow="ROLE_STAFF">
         <div className="mb-8 text-right">
           <Button
-            variant="neutral"
+            variant="secondary"
             size="md"
             as="link"
             to={localizedPath('/community/faculty-recruitment/edit')}
@@ -49,7 +48,7 @@ function FacultyRecruitmentPage() {
           </Button>
         </div>
       </LoginVisible>
-      <h1 className="my-5 text-3xl font-bold">{data.title}</h1>
+      <h1 className="mb-4 mt-6 type-section">{data.title}</h1>
       <HTMLViewer
         html={data.description}
         image={

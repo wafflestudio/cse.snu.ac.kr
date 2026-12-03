@@ -45,9 +45,11 @@ export default function ScholarshipEditor({
   return (
     <FormProvider {...methods}>
       <Form>
-        <LanguagePicker selected={language} onChange={setLanguage} />
-        {language === 'ko' && <Editor language="ko" />}
-        {language === 'en' && <Editor language="en" />}
+        <LanguagePicker selected={language} onChange={setLanguage}>
+          {/* key: 언어를 바꾸면 입력란을 새로 그린다(값은 react-hook-form 에 남는다). */}
+          <Editor key={language} language={language} />
+        </LanguagePicker>
+
         <Form.Action
           onCancel={onCancel}
           onSubmit={methods.handleSubmit(onSubmit)}
@@ -64,7 +66,7 @@ function Editor({ language }: { language: Locale }) {
         <Form.Text
           name={`${language}Name`}
           options={{
-            required: { value: true, message: '장학금 이름을 입력해주세요.' },
+            required: { value: true, message: '장학금 이름을 입력해 주세요.' },
           }}
         />
       </Fieldset.Title>
@@ -72,7 +74,7 @@ function Editor({ language }: { language: Locale }) {
         <Form.HTML
           name={`${language}Description`}
           options={{
-            required: { value: true, message: '장학금 설명을 입력해주세요.' },
+            required: { value: true, message: '장학금 설명을 입력해 주세요.' },
           }}
         />
       </Fieldset.HTML>

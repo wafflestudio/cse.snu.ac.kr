@@ -78,13 +78,16 @@ export default function ResearchLabEditor({
       <Form>
         <SharedEditor professors={professors.ko} groups={groups.ko} />
 
-        <LanguagePicker onChange={setLanguage} selected={language} />
-        {language === 'ko' && <TranslationEditor language="ko" />}
-        {language === 'en' && <TranslationEditor language="en" />}
+        <LanguagePicker selected={language} onChange={setLanguage}>
+          {/* key: 언어를 바꾸면 입력란을 새로 그린다(값은 react-hook-form 에 남는다). */}
+          <TranslationEditor key={language} language={language} />
+        </LanguagePicker>
+
         <Form.Action
           onCancel={onCancel}
           onSubmit={handleSubmit(onSubmit)}
           onDelete={onDelete}
+          deleteLabel={`‘${defaultValues?.ko.name}’ 연구실`}
         />
       </Form>
     </FormProvider>
@@ -100,8 +103,8 @@ const SharedEditor = ({
 }) => {
   return (
     <>
-      <div className="mb-11 flex w-120 gap-6">
-        <Fieldset title="지도교수" spacing="2.5">
+      <Form.Row>
+        <Fieldset title="지도교수">
           <Form.Dropdown
             name="professorId"
             contents={[
@@ -113,28 +116,24 @@ const SharedEditor = ({
             ]}
           />
         </Fieldset>
-        <Fieldset title="연구실 약자" spacing="2.5">
-          <Form.Text name="acronym" maxWidth="w-[17rem]" />
+        <Fieldset title="연구실 약자">
+          <Form.Text name="acronym" size="md" />
         </Fieldset>
-      </div>
-      <div className="mb-6 flex w-180 gap-6">
-        <Fieldset title="전화" spacing="2.5">
-          <Form.Text
-            name="tel"
-            maxWidth="w-[21.75rem]"
-            placeholder="예: (02) 880-7302"
-          />
+      </Form.Row>
+      <Form.Row>
+        <Fieldset title="전화">
+          <Form.Text name="tel" size="md" placeholder="예: (02) 880-7302" />
         </Fieldset>
-        <Fieldset title="웹사이트 주소" spacing="2.5">
+        <Fieldset title="웹사이트 주소">
           <Form.Text
             name="websiteURL"
-            maxWidth="w-[21.75rem]"
+            size="md"
             placeholder="예: https://www.example.com"
           />
         </Fieldset>
-      </div>
+      </Form.Row>
 
-      <Fieldset title="연구·교육 스트림" spacing="11" required>
+      <Fieldset title="연구·교육 스트림" required>
         <Form.Dropdown
           name="groupId"
           contents={[
@@ -147,22 +146,21 @@ const SharedEditor = ({
           rules={{
             required: {
               value: true,
-              message: '연구·교육 스트림을 선택해주세요.',
+              message: '연구·교육 스트림을 선택해 주세요.',
             },
           }}
         />
       </Fieldset>
 
-      <Fieldset title="소개 자료" spacing="8">
-        <div className="mb-2.5 flex w-180 items-center">
-          <span className="w-14 text-sm text-neutral-400">| 문서</span>
+      <Fieldset title="소개 자료">
+        <div className="mb-3 flex max-w-120 items-center">
+          <span className="w-14 type-label text-neutral-500">| 문서</span>
           <Form.File name="pdf" multiple={false} />
         </div>
-        <div className="flex w-180 items-center">
-          <span className="w-14 text-sm text-neutral-400">| 유튜브</span>
+        <div className="flex max-w-120 items-center">
+          <span className="w-14 type-label text-neutral-500">| 유튜브</span>
           <Form.Text
             name="youtube"
-            maxWidth="w-[41.5rem]"
             placeholder="예: https://www.youtube.com/watch?v=bCLWYhurBuo"
           />
         </div>
@@ -174,29 +172,28 @@ const SharedEditor = ({
 const TranslationEditor = ({ language }: { language: Language }) => {
   return (
     <>
-      <Fieldset title="연구실명" spacing="6" required>
+      <Fieldset title="연구실명" required>
         <Form.Text
           name={`${language}.name`}
-          maxWidth="max-w-[30rem]"
+          size="lg"
           options={{
-            required: { value: true, message: '연구실명을 입력해주세요.' },
+            required: { value: true, message: '연구실명을 입력해 주세요.' },
           }}
         />
       </Fieldset>
 
-      <Fieldset title="연구실 위치" spacing="11">
+      <Fieldset title="연구실 위치">
         <Form.Text
           name={`${language}.location`}
-          maxWidth="w-[45rem]"
-          placeholder='복수일 경우 " / "로 구분해주세요. 예: 301동 515호 / 518호 / 551-1호'
+          placeholder='복수일 경우 " / "로 구분해 주세요. 예: 301동 515호 / 518호 / 551-1호'
         />
       </Fieldset>
 
-      <Fieldset title="연구실 설명 및 이미지" spacing="10" required>
+      <Fieldset title="연구실 설명 및 이미지" required>
         <Form.HTML
           name={`${language}.description`}
           options={{
-            required: { value: true, message: '연구실 설명을 입력해주세요.' },
+            required: { value: true, message: '연구실 설명을 입력해 주세요.' },
           }}
         />
       </Fieldset>

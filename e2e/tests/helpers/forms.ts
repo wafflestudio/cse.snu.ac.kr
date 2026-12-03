@@ -28,11 +28,15 @@ export async function fillHTMLEditor(page: Page, html: string, index = 0) {
   await editor.fill(html);
 }
 
-/** 폼 에디터의 한/영 전환 (라디오는 숨겨져 있어 label 클릭).
- *  고정 슬립 대신 라디오 checked(언어 상태 전환)를 실제 신호로 대기한다. */
+/** 폼 에디터의 한/영 전환(LanguagePicker 탭).
+ *  고정 슬립 대신 탭의 aria-selected(언어 상태 전환)를 실제 신호로 대기한다. */
 export async function switchEditorLanguage(page: Page, lang: 'ko' | 'en') {
-  await page.locator(`label[for="${lang}"]`).click();
-  await expect(page.locator(`input#${lang}`)).toBeChecked();
+  const tab = page.getByRole('tab', {
+    name: lang === 'ko' ? '한글' : 'English',
+    exact: true,
+  });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
 }
 
 /** Form.Dropdown — 필드셋을 열고 옵션 라벨로 선택.
@@ -50,21 +54,21 @@ export async function selectDropdown(
     .click();
 }
 
-/** 저장하기 버튼 클릭 */
-export async function submitForm(page: Page, buttonName = '저장하기') {
+/** 저장 버튼 클릭 */
+export async function submitForm(page: Page, buttonName = '저장') {
   await page.getByRole('button', { name: buttonName }).click();
 }
 
 /**
  * 삭제 버튼 클릭 후 AlertDialog 확인까지 처리.
- * 확인 버튼 라벨은 컴포넌트마다 다르다(Form.Action='확인', ClubDetails='삭제').
+ * 확인창의 버튼은 하는 일을 적으므로 기본은 '삭제'다(AlertDialog 의 confirmText).
  * 기본 트리거는 첫 '삭제' 버튼. 한 화면에 '삭제'가 여럿이면(예: 교수 편집 폼의 학력별 삭제 +
  * Form.Action 삭제) `trigger`로 명시(예: Form.Action 삭제 = `.last()`).
  * 확인 버튼은 항상 마지막('삭제' 트리거와 겹치지 않도록 last).
  */
 export async function deleteItem(
   page: Page,
-  confirmText = '확인',
+  confirmText = '삭제',
   trigger?: Locator,
 ) {
   await (trigger ?? page.getByRole('button', { name: '삭제' }).first()).click();

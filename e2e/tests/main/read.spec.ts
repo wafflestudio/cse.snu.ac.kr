@@ -42,7 +42,7 @@ test.describe('메인 - 읽기', () => {
     });
     await expect(more).toHaveCount(0);
     await page
-      .getByRole('group', { name: '공지사항' })
+      .getByRole('group', { name: '채용정보' })
       .getByText('채용정보')
       .click();
     await expect(more).toBeVisible();

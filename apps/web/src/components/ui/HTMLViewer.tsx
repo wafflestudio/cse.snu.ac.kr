@@ -2,8 +2,10 @@ import 'suneditor/src/assets/css/suneditor-contents.css';
 import './assets/suneditor-contents.override.css';
 
 import clsx from 'clsx';
+import { useRef } from 'react';
 import Image from '@/components/ui/Image';
 import { useNonce } from '@/hooks/useNonce';
+import { useTableScrollHint } from '@/hooks/useTableScrollHint';
 import { type Falsy, isNotFalsy } from '@/types/utils';
 import type { ViewerHtml } from '@/utils/csp';
 
@@ -25,18 +27,22 @@ export default function HTMLViewer({
   component,
 }: HTMLViewerProps) {
   const nonce = useNonce();
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useTableScrollHint(bodyRef);
 
   const { html: trimmedHTML, cssRules } = html;
 
   const hasImage = isNotFalsy(image);
   const hasComponent = isNotFalsy(component);
 
+  // 자기 이미지를 띄울 때만 flow-root 로 감싼다 — 그렇지 않으면 바깥에 띄운 이미지(세미나 대표 이미지)를
+  // 본문 글이 감싸 흐르지 못하고 이미지 옆 좁은 칸에 갇힌다.
   return (
-    <div className="flow-root">
+    <div className={clsx((hasImage || hasComponent) && 'flow-root')}>
       {hasImage && (
         <div
           className={clsx(
-            'relative mb-7 w-full sm:float-right sm:ml-7',
+            'relative mb-8 w-full sm:float-right sm:ml-8',
             IMAGE_WIDTH_CLASS[image.width],
           )}
         >
@@ -52,6 +58,7 @@ export default function HTMLViewer({
       )}
       {hasComponent && <div className="relative float-right">{component}</div>}
       <div
+        ref={bodyRef}
         className="sun-editor-editable"
         // biome-ignore lint/security/noDangerouslySetInnerHtml: HTML 콘텐츠 렌더링 필요
         dangerouslySetInnerHTML={{ __html: trimmedHTML }}

@@ -8,7 +8,9 @@ interface SelectionListProps {
 
 export default function SelectionList({ items }: SelectionListProps) {
   return (
-    <ul className="mb-6 grid grid-cols-2 gap-3 pt-7 sm:mb-9 sm:pt-11 lg:grid-cols-[repeat(auto-fit,minmax(236px,auto))]">
+    // auto-fill 이라 빈 칸 자리도 남는다 — 탭이 하나여도 한 칸 폭(데스크톱 본문 880 에서 약 285)이지
+    // 본문 전체 막대로 늘어나지 않는다(auto-fit 은 남은 폭을 탭 하나에 몰아 준다).
+    <ul className="mb-6 grid grid-cols-2 gap-3 sm:mb-8 sm:grid-cols-[repeat(auto-fill,minmax(236px,1fr))]">
       {items.map((item) => (
         <SelectionItem
           key={item.id}
@@ -29,7 +31,7 @@ interface SelectionItemProps {
 
 function SelectionItem({ name, isSelected, href }: SelectionItemProps) {
   const itemCommonStyle =
-    'flex items-center justify-center w-full h-10 py-3 text-center text-[11px] sm:text-sm lg:text-md tracking-wide';
+    'flex items-center justify-center w-full h-10 py-3 text-center type-label tracking-wide';
 
   return (
     <li>
@@ -40,9 +42,7 @@ function SelectionItem({ name, isSelected, href }: SelectionItemProps) {
           shadow="medium"
           width="w-full"
         >
-          <span className={`${itemCommonStyle} font-medium text-neutral-50`}>
-            {name}
-          </span>
+          <span className={`${itemCommonStyle} text-neutral-50`}>{name}</span>
         </CornerFoldedRectangle>
       ) : (
         <CornerFoldedRectangle
@@ -55,7 +55,7 @@ function SelectionItem({ name, isSelected, href }: SelectionItemProps) {
           <Link
             to={href}
             resetScroll={false}
-            className={`${itemCommonStyle} text-neutral-500 transition-all duration-300 hover:text-neutral-800`}
+            className={`${itemCommonStyle} text-neutral-500 transition-all duration-300 hover:text-neutral-950`}
           >
             {name}
           </Link>

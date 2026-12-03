@@ -5,14 +5,12 @@ import { pageNumParam } from '@/utils/searchSchema';
 import 'dayjs/locale/ko';
 import { useNavigate } from '@tanstack/react-router';
 import PageLayout from '@/components/layout/PageLayout';
-import Attachments from '@/components/ui/Attachments';
 import HTMLViewer from '@/components/ui/HTMLViewer';
-import Node from '@/components/ui/Nodes';
 import { toast, toastError } from '@/components/ui/sonner';
-import { Tag } from '@/components/ui/Tag';
 import { useCountView } from '@/hooks/useCountView';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useCommunitySubNav } from '@/hooks/useSubNav';
+import PostDetail from '@/routes/$locale/community/-components/PostDetail';
 import PostFooter from '@/routes/$locale/community/-components/PostFooter';
 import { prepareHtmlForViewer } from '@/serverFns/prepareHtmlForViewer';
 import type { Notice } from '@/types/api';
@@ -49,7 +47,7 @@ function NoticeDetailPage() {
   const handleDelete = async () => {
     try {
       await api.delete(`v2/notice/${notice.id}`);
-      toast.success('게시글을 삭제했습니다.');
+      toast.success('게시물을 삭제했습니다.');
       navigate({ to: localizedPath(listPath) });
     } catch (error) {
       toastError(error);
@@ -59,64 +57,48 @@ function NoticeDetailPage() {
   return (
     <PageLayout
       title={t('공지사항')}
-      titleSize="xl"
       subNav={subNav}
-      padding="none"
+      bands
       pageTitle={pageTitle}
       pageDescription={pageDescription}
     >
-      <div className="flex flex-col gap-4 page-gutter-x py-9">
-        <h2 className="text-[1.25rem] font-semibold leading-[1.4]">
-          {notice.title}
-        </h2>
-        <div className="flex gap-5 text-sm font-normal tracking-wide text-neutral-500">
-          <p>
+      <PostDetail
+        title={notice.title}
+        meta={[
+          <p key="author">
             {t('작성자')}: {notice.author}
-          </p>
-          <p>
+          </p>,
+          <p key="date">
             {t('작성 날짜')}:{' '}
             {dayjs(notice.createdAt)
               .locale(locale)
               .format('YYYY/M/DD (ddd) A hh:mm')}
-          </p>
-          {/* 조회 때마다 늘어 정규화가 안 된다 — E2E 가 마스킹하는 지점. */}
-          <p data-testid="view-count">
+          </p>,
+          // 조회 때마다 늘어 정규화가 안 된다 — E2E 가 마스킹하는 지점.
+          <p key="views" data-testid="view-count">
             {t('조회수')} {notice.viewCount.toLocaleString()}
-          </p>
-        </div>
-      </div>
-
-      <div className="bg-neutral-50 page-gutter-x pt-9 pb-36">
-        <Attachments files={notice.attachments ?? []} />
-
+          </p>,
+        ]}
+        attachments={notice.attachments ?? []}
+        // 서버에서 랜덤 순서로 오는 듯해 정렬한다.
+        tags={notice.tags
+          .toSorted((a, b) => a.localeCompare(b))
+          .map((tag) => ({
+            label: tag,
+            href: localizedPath(`/community/notice?tag=${tag}`),
+          }))}
+        footer={
+          <PostFooter
+            post={notice}
+            listPath={listPath}
+            editPath={`/community/notice/edit/${notice.id}`}
+            onDelete={handleDelete}
+            deleteLabel={`‘${notice.title}’ 공지사항`}
+          />
+        }
+      >
         <HTMLViewer html={notice.description} />
-
-        <div className="h-10" />
-
-        <Node variant="straight" />
-
-        {notice.tags.length > 0 && (
-          <div className="mt-3 ml-6 flex flex-wrap gap-2.5">
-            {/* 서버에서 랜덤 순서로 오는듯  */}
-            {notice.tags
-              .toSorted((a, b) => a.localeCompare(b))
-              .map((tag: string) => (
-                <Tag
-                  key={tag}
-                  label={tag}
-                  href={localizedPath(`/community/notice?tag=${tag}`)}
-                />
-              ))}
-          </div>
-        )}
-
-        <PostFooter
-          post={notice}
-          listPath={listPath}
-          editPath={`/community/notice/edit/${notice.id}`}
-          onDelete={handleDelete}
-        />
-      </div>
+      </PostDetail>
     </PageLayout>
   );
 }

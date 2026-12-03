@@ -1,5 +1,5 @@
-import { Link, useLocation, useRouter } from '@tanstack/react-router';
-import { ChevronDown, ChevronUp, Plus } from 'lucide-react';
+import { useLocation, useRouter } from '@tanstack/react-router';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useReducer, useState } from 'react';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import AlertDialog from '@/components/ui/AlertDialog';
@@ -11,6 +11,7 @@ import { useLanguage } from '@/hooks/useLanguage';
 import type { TimelineContent } from '@/types/api';
 import { api } from '@/utils/api';
 import type { ViewerHtml } from '@/utils/csp';
+import { withObjectParticle } from '@/utils/string';
 import Timeline from './Timeline';
 
 type ProcessedTimelineContent = Omit<TimelineContent, 'description'> & {
@@ -63,20 +64,18 @@ export default function TimelineViewer<T extends ProcessedTimelineContent>({
   return (
     <>
       <LoginVisible allow="ROLE_STAFF">
-        <Link
-          to={createPath}
-          className="mb-7 ml-0.5 flex h-[30px] w-fit items-center rounded-2xl border border-main-orange pl-0.5 pr-2 pt-px text-md text-main-orange duration-200 hover:bg-main-orange hover:text-white"
-        >
-          <Plus className="h-[22px] w-[22px]" strokeWidth={1.5} />
-          <span className="font-semibold">{t('연도 추가')}</span>
-        </Link>
+        <div className="mb-8 flex justify-end">
+          <Button as="link" to={createPath} variant="primary">
+            {t('연도 추가')}
+          </Button>
+        </div>
       </LoginVisible>
       <Timeline
         times={timeLineYears}
         selectedTime={selectedYear}
         setSelectedTime={setSelectedYear}
       />
-      <div className="mt-7">
+      <div className="mt-6">
         {selectedContents.length === 1 ? (
           <ContentViewer
             description={selectedContents[0].description}
@@ -106,11 +105,19 @@ export default function TimelineViewer<T extends ProcessedTimelineContent>({
   );
 }
 
-function ActionButtons({ year, pathname }: { year: number; pathname: string }) {
+function ActionButtons({
+  year,
+  pathname,
+  label,
+}: {
+  year: number;
+  pathname: string;
+  /** 확인창·토스트에 쓰는 이름 — "2024학번 전공 이수 표준 형태". */
+  label: string;
+}) {
   const { t, pathWithoutLocale } = useLanguage({
     삭제: 'Delete',
     편집: 'Edit',
-    '삭제하시겠습니까?': 'Are you sure you want to delete?',
   });
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const router = useRouter();
@@ -120,7 +127,7 @@ function ActionButtons({ year, pathname }: { year: number; pathname: string }) {
       // 백엔드 API 경로엔 로케일 프리픽스(/ko·/en)가 없어야 한다(pathname은 링크용).
       await api.delete(`v2${pathWithoutLocale}/${year}`);
       setShowDeleteDialog(false);
-      toast.success('삭제에 성공했습니다.');
+      toast.success(`${withObjectParticle(label)} 삭제했습니다.`);
       router.invalidate();
     } catch (error) {
       toastError(error);
@@ -130,7 +137,7 @@ function ActionButtons({ year, pathname }: { year: number; pathname: string }) {
   return (
     <>
       <LoginVisible allow="ROLE_STAFF">
-        <div className="mt-7 flex justify-end gap-3">
+        <div className="mt-8 flex justify-end gap-3">
           <Button variant="secondary" onClick={() => setShowDeleteDialog(true)}>
             {t('삭제')}
           </Button>
@@ -143,7 +150,7 @@ function ActionButtons({ year, pathname }: { year: number; pathname: string }) {
       <AlertDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        description={t('삭제하시겠습니까?')}
+        description={`${withObjectParticle(label)} 삭제하시겠습니까?\n되돌릴 수 없습니다.`}
         confirmText={t('삭제')}
         onConfirm={handleDelete}
       />
@@ -165,13 +172,13 @@ function ContentViewer({
   pathname: string;
 }) {
   return (
-    <div className="mb-5">
-      <div className="mb-4 font-semibold">{title}</div>
+    <div className="mb-6">
+      <div className="mb-4 type-item">{title}</div>
       <Attachments files={attachments} />
-      <div className="rounded-sm bg-neutral-75 p-5">
+      <div className="bg-neutral-50 p-4">
         <HTMLViewer html={description} />
       </div>
-      <ActionButtons year={year} pathname={pathname} />
+      <ActionButtons year={year} pathname={pathname} label={title} />
     </div>
   );
 }
@@ -194,26 +201,22 @@ function TogglableContentViewer({
   const [isExpanded, toggleContent] = useReducer((x) => !x, expandDefault);
 
   return (
-    <div className="mb-5">
+    <div className="mb-6">
       <button
         type="button"
         onClick={toggleContent}
-        className="mb-4 flex items-center hover:text-main-orange"
+        className="mb-4 flex items-center type-item hover:text-main-orange"
       >
-        {isExpanded ? (
-          <ChevronUp className="h-6 w-6" strokeWidth={1.5} />
-        ) : (
-          <ChevronDown className="h-6 w-6" strokeWidth={1.5} />
-        )}
-        <span className="font-semibold">{title}</span>
+        {isExpanded ? <ChevronUp /> : <ChevronDown />}
+        <span>{title}</span>
       </button>
       {isExpanded && (
         <>
           <Attachments files={attachments} />
-          <div className="rounded-sm bg-neutral-75 p-5">
+          <div className="bg-neutral-50 p-4">
             <HTMLViewer html={description} />
           </div>
-          <ActionButtons year={year} pathname={pathname} />
+          <ActionButtons year={year} pathname={pathname} label={title} />
         </>
       )}
     </div>

@@ -5,7 +5,6 @@ import {
   useRouter,
 } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
-import { Fragment } from 'react';
 import Node from '@/components/ui/Nodes';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { BreadcrumbItem } from './index';
@@ -14,47 +13,41 @@ interface PageTitleProps {
   title?: string;
   subtitle?: string;
   breadcrumb?: BreadcrumbItem[];
-  titleSize: 'xl' | 'lg';
-  margin: string;
 }
 
 export default function PageTitle({
   title,
   subtitle,
   breadcrumb,
-  titleSize,
-  margin,
 }: PageTitleProps) {
-  const titleStyle =
-    titleSize === 'xl' ? 'text-2xl font-bold' : 'text-lg font-medium';
-
   return (
-    <div className="px-5 pt-[54px] sm:px-25">
+    <div className="px-5 pt-12 sm:px-25">
       <div
-        className={`col-start-1 row-start-1 w-fit min-w-62.5 max-w-207.5 ${margin}`}
+        className={`col-start-1 row-start-1 w-fit min-w-62.5 max-w-207.5 mb-6 sm:mb-12`}
       >
-        <div className="mb-2 flex items-center justify-center gap-2">
-          {breadcrumb && breadcrumb.length > 0 && (
-            <Breadcrumb items={breadcrumb} />
-          )}
-          <Node variant="curvedHorizontalGray" />
+        <div className="mb-2">
+          <Breadcrumb items={breadcrumb ?? []} />
         </div>
         {title && (
           <h3 className="mr-25">
             {subtitle ? (
               <span className="flex items-end">
                 <span
-                  className={`${titleStyle} break-keep text-[24px] tracking-wide text-white sm:text-[32px]`}
+                  className={
+                    'type-page-title wrap-anywhere tracking-wide text-white'
+                  }
                 >
                   {title}
                 </span>
-                <span className="ml-2 text-md font-normal leading-7 text-neutral-500 tracking-wider">
+                <span className="ml-2 type-body text-neutral-500 tracking-wider">
                   {subtitle}
                 </span>
               </span>
             ) : (
               <span
-                className={`${titleStyle} break-keep text-[24px] tracking-wide text-white sm:text-[32px]`}
+                className={
+                  'type-page-title wrap-anywhere tracking-wide text-white'
+                }
               >
                 {title}
               </span>
@@ -70,45 +63,44 @@ function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
   const { pathname } = useLocation();
   const { localizedPath } = useLanguage();
 
+  // 항목 안에서는 줄을 바꾸지 않고 항목 단위로 넘어간다(왼쪽 정렬). 화살표는 뒤 항목에 붙는다.
+  // 곡선 그래픽은 마지막 항목 뒤에서 남은 자리를 채우고, 자리가 없으면 함께 다음 줄로 간다.
   return (
-    <ol className="flex items-center gap-0.5 text-neutral-300">
+    <ol className="flex flex-wrap items-center gap-x-1 gap-y-1 text-neutral-300">
       {items.map((item, i) => {
-        const isCurrent = item.path
-          ? pathname === localizedPath(item.path)
-          : false;
+        // 언어 밖 경로(디자인 시스템 문서 등)는 localized: false 로 그대로 쓴다.
+        const href =
+          item.path &&
+          (item.localized === false ? item.path : localizedPath(item.path));
+        const isCurrent = href ? pathname === href : false;
 
         return (
-          <Fragment key={`${item.name}-${i}`}>
-            <li className="flex">
-              <LocationText
-                path={item.path}
-                name={item.name}
-                isCurrent={isCurrent}
-              />
-            </li>
-            {i !== items.length - 1 && (
-              <li className="text-xs">
-                <ChevronRight className="h-[12px] w-[12px]" strokeWidth={1.5} />
-              </li>
-            )}
-          </Fragment>
+          <li
+            key={`${item.name}-${i}`}
+            className="flex items-center gap-1 whitespace-nowrap"
+          >
+            {i > 0 && <ChevronRight className="type-meta" />}
+            <LocationText href={href} name={item.name} isCurrent={isCurrent} />
+          </li>
         );
       })}
+      <li aria-hidden className="ml-1 flex min-w-14 grow">
+        <Node variant="curvedHorizontalGray" />
+      </li>
     </ol>
   );
 }
 
 interface LocationTextProps {
-  path?: string;
+  href?: string;
   name: string;
   isCurrent: boolean;
 }
 
-function LocationText({ path, name, isCurrent }: LocationTextProps) {
-  const { localizedPath } = useLanguage();
+function LocationText({ href, name, isCurrent }: LocationTextProps) {
   const _navigate = useNavigate();
   const router = useRouter();
-  const textStyle = 'text-xs sm:text-md font-normal tracking-[.02em]';
+  const textStyle = 'type-meta tracking-[.02em]';
 
   if (isCurrent) {
     // 브레드크럼 현재 항목: 형제 Link/span과 색을 맞춰야 해 색을 상속받는다(text-inherit).
@@ -124,12 +116,9 @@ function LocationText({ path, name, isCurrent }: LocationTextProps) {
     );
   }
 
-  if (path) {
+  if (href) {
     return (
-      <Link
-        to={localizedPath(path)}
-        className={`${textStyle} hover:text-main-orange`}
-      >
+      <Link to={href} className={`${textStyle} hover:text-main-orange`}>
         {name}
       </Link>
     );

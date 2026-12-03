@@ -1,5 +1,4 @@
-import { Link } from '@tanstack/react-router';
-import { AlertCircle, ChevronRight } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { FormProvider } from 'react-hook-form';
 import Form from '@/components/form/Form';
@@ -7,6 +6,7 @@ import Button from '@/components/ui/Button';
 import Dialog from '@/components/ui/Dialog';
 import { useLanguage } from '@/hooks/useLanguage';
 import useReservationForm from '@/routes/$locale/reservations/-hooks/useReservationForm';
+import PrivacyPolicyLink from './PrivacyPolicyLink';
 
 interface AddReservationModalProps {
   roomId: number;
@@ -19,12 +19,12 @@ export default function AddReservationModal({
   open,
   onOpenChange,
 }: AddReservationModalProps) {
-  const { t, localizedPath } = useLanguage({
+  const { t } = useLanguage({
     '시설 예약': 'Reservation',
-    예약하기: 'Reserve',
+    예약: 'Reserve',
     취소: 'Cancel',
+    '예약 중…': 'Reserving…',
     '개인정보 수집 및 이용동의': 'Privacy Agreement',
-    보러가기: 'View',
   });
 
   const {
@@ -44,19 +44,13 @@ export default function AddReservationModal({
   });
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title="시설 예약"
-      contentClassName="border-b border-t-[3px] border-main-orange bg-neutral-100 px-7 pb-6 pt-7 text-md text-neutral-700"
-    >
+    <Dialog open={open} onOpenChange={onOpenChange} title={t('시설 예약')}>
       <FormProvider {...methods}>
         <form onSubmit={onSubmit}>
-          <h2 className="mb-7 text-xl font-bold">{t('시설 예약')}</h2>
-
           <div className="mb-6 flex flex-col items-start gap-3">
-            <fieldset className="flex items-center gap-2">
-              <label htmlFor="date" className="font-normal">
+            {/* 모바일은 이름을 위로 — 달력 팝오버가 판 폭 안에 들어오게. */}
+            <fieldset className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
+              <label htmlFor="date" className="type-label">
                 예약 날짜:
               </label>
               <Form.Date
@@ -64,47 +58,39 @@ export default function AddReservationModal({
                 hideTime
                 disablePast
                 onSelect={updateDate}
-                buttonClassName="h-7 border-neutral-200 text-sm font-normal"
-                calendarClassName="absolute top-2 z-10"
               />
             </fieldset>
 
             <div className="flex flex-wrap gap-3">
               <fieldset className="flex items-center gap-2">
-                <label htmlFor="startTime" className="font-normal">
+                <label htmlFor="startTime" className="type-label">
                   시작 시간:
                 </label>
                 <Form.Dropdown
                   name="startTime"
                   contents={startOptionItems}
-                  borderStyle="border-neutral-200"
-                  height="h-7"
                   onChange={(value) => updateStartTime(String(value))}
                 />
               </fieldset>
               <fieldset className="flex items-center gap-2">
-                <label htmlFor="endTime" className="font-normal">
+                <label htmlFor="endTime" className="type-label">
                   종료 시간:
                 </label>
                 <Form.Dropdown
                   name="endTime"
                   contents={endOptionItems}
-                  borderStyle="border-neutral-200"
-                  height="h-7"
                   onChange={(value) => updateEndTime(String(value))}
                 />
               </fieldset>
             </div>
 
             <fieldset className="flex items-center gap-2">
-              <label htmlFor="recurringWeeks" className="font-normal">
+              <label htmlFor="recurringWeeks" className="type-label">
                 매주 반복:
               </label>
               <Form.Dropdown
                 name="recurringWeeks"
                 contents={recurringOptions}
-                borderStyle="border-neutral-200"
-                height="h-7"
                 onChange={(value) => {
                   methods.setValue('recurringWeeks', Number(value));
                 }}
@@ -117,8 +103,6 @@ export default function AddReservationModal({
             <Fieldset title="단체 이름" required>
               <Form.Text
                 name="title"
-                bgColor="bg-neutral-50"
-                className="h-7 w-full border-neutral-200"
                 placeholder=""
                 options={{ validate: (value) => value.trim() !== '' }}
               />
@@ -127,24 +111,15 @@ export default function AddReservationModal({
               <Form.Text
                 name="contactEmail"
                 type="email"
-                bgColor="bg-neutral-50"
-                className="h-7 w-full border-neutral-200"
                 options={{ validate: (value) => value.trim() !== '' }}
               />
             </Fieldset>
             <Fieldset title="연락가능 전화번호" required>
-              <Form.Text
-                name="contactPhone"
-                type="tel"
-                bgColor="bg-neutral-50"
-                className="h-7 w-full border-neutral-200"
-              />
+              <Form.Text name="contactPhone" type="tel" />
             </Fieldset>
             <Fieldset title="지도교수" required>
               <Form.Text
                 name="professor"
-                bgColor="bg-neutral-50"
-                className="h-7 w-full border-neutral-200"
                 placeholder=""
                 options={{ validate: (value) => value.trim() !== '' }}
               />
@@ -153,20 +128,17 @@ export default function AddReservationModal({
             <Fieldset title="사용 목적" required fullWidth>
               <Form.TextArea
                 name="purpose"
-                className="h-14 border-neutral-200 bg-neutral-50"
                 options={{ validate: (value) => value.trim() !== '' }}
               />
             </Fieldset>
 
-            <div className="items-center flex gap-1 text-neutral-400">
-              <AlertCircle className="h-4 w-4" />
-              <p className="font-normal">
-                예약 시간 20분 후까지 사용하지 않을 시 예약이 취소됩니다.
-              </p>
+            <div className="flex items-center gap-1 type-meta text-neutral-500">
+              <AlertCircle className="shrink-0" />
+              <p>예약 시간 20분 후까지 사용하지 않을 시 예약이 취소됩니다.</p>
             </div>
           </div>
 
-          <fieldset className="mb-6 flex flex-col font-normal">
+          <fieldset className="mb-6 flex flex-col">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center">
                 <Form.Checkbox
@@ -178,19 +150,11 @@ export default function AddReservationModal({
                 <span className="text-main-orange">*</span>
               </div>
 
-              <Link
-                className="text-neutral-400"
-                to={localizedPath('/reservations/privacy-policy')}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t('보러가기')}
-                <ChevronRight className="h-4 w-4 translate-y-[3px]" />
-              </Link>
+              <PrivacyPolicyLink />
             </div>
           </fieldset>
 
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-3">
             <Button
               variant="secondary"
               size="md"
@@ -202,9 +166,11 @@ export default function AddReservationModal({
               variant="primary"
               size="md"
               type="submit"
-              disabled={!isValid || isSubmitting}
+              disabled={!isValid}
+              pending={isSubmitting}
+              pendingLabel={t('예약 중…')}
             >
-              {t('예약하기')}
+              {t('예약')}
             </Button>
           </div>
         </form>
@@ -225,8 +191,8 @@ function Fieldset({
   children: ReactNode;
 }) {
   return (
-    <fieldset className={`${fullWidth ? '' : 'w-88'} font-normal`}>
-      <legend className="mb-1">
+    <fieldset className={fullWidth ? 'w-full' : 'w-full max-w-88'}>
+      <legend className="mb-1 type-label">
         {title}
         {required && <span className="text-main-orange">*</span>}
       </legend>

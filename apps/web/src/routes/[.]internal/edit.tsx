@@ -39,14 +39,14 @@ function InternalEdit() {
   });
 
   return (
-    <PageLayout title="학부 메일링리스트 편집" titleSize="xl" padding="default">
+    <PageLayout title="학부 메일링리스트 편집">
       <FormProvider {...methods}>
         <Form>
           <Fieldset.HTML>
             <Form.HTML
               name="description"
               options={{
-                required: { value: true, message: '내용을 입력해주세요.' },
+                required: { value: true, message: '내용을 입력해 주세요.' },
               }}
             />
           </Fieldset.HTML>

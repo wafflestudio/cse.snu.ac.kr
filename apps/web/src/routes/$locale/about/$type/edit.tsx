@@ -82,35 +82,38 @@ function AboutEdit() {
   );
 
   return (
-    <PageLayout title={title} titleSize="xl" padding="default">
+    <PageLayout title={title}>
       <FormProvider {...methods}>
         <Form>
-          <LanguagePicker onChange={setLanguage} selected={language} />
-
-          <Fieldset.HTML>
-            <Form.HTML
-              name="htmlKo"
-              options={{
-                required: {
-                  value: true,
-                  message: '한국어 내용을 입력해주세요.',
-                },
-              }}
-              isHidden={language === 'en'}
-            />
-            <Form.HTML
-              name="htmlEn"
-              options={{
-                required: { value: true, message: '영문 내용을 입력해주세요.' },
-              }}
-              isHidden={language === 'ko'}
-            />
-          </Fieldset.HTML>
+          <LanguagePicker selected={language} onChange={setLanguage}>
+            <Fieldset.HTML>
+              <Form.HTML
+                name="htmlKo"
+                options={{
+                  required: {
+                    value: true,
+                    message: '한국어 내용을 입력해 주세요.',
+                  },
+                }}
+                isHidden={language === 'en'}
+              />
+              <Form.HTML
+                name="htmlEn"
+                options={{
+                  required: {
+                    value: true,
+                    message: '영문 내용을 입력해 주세요.',
+                  },
+                }}
+                isHidden={language === 'ko'}
+              />
+            </Fieldset.HTML>
+          </LanguagePicker>
 
           <Fieldset.Image>
             <label
               htmlFor="image"
-              className="mb-3 whitespace-pre-wrap text-sm font-normal tracking-wide text-neutral-500"
+              className="mb-3 whitespace-pre-wrap type-meta tracking-wide text-neutral-500"
             >
               글 우측 상단에 들어가는 이미지입니다.
             </label>

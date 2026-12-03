@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import PageLayout from '@/components/layout/PageLayout';
 import { toast, toastError } from '@/components/ui/sonner';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useAcademicsSubNav } from '@/hooks/useSubNav';
 import TimelineEditor, {
   type TimelineFormData,
 } from '@/routes/$locale/academics/-components/timeline/TimelineEditor';
@@ -13,7 +12,6 @@ function GeneralStudiesCreatePage() {
   const { localizedPath, t } = useLanguage({
     '필수 교양 과목 추가': 'Add General Studies',
   });
-  const subNav = useAcademicsSubNav();
   const navigate = useNavigate();
 
   const title = t('필수 교양 과목 추가');
@@ -31,7 +29,7 @@ function GeneralStudiesCreatePage() {
         `v2/academics/undergraduate/general-studies-requirements`,
         { body: formData },
       );
-      toast.success('추가에 성공했습니다.');
+      toast.success('필수 교양 과목을 추가했습니다.');
       navigate({
         to: localizedPath(
           '/academics/undergraduate/general-studies-requirements',
@@ -43,7 +41,7 @@ function GeneralStudiesCreatePage() {
   };
 
   return (
-    <PageLayout title={title} titleSize="xl" subNav={subNav}>
+    <PageLayout title={title}>
       <TimelineEditor
         onSubmit={onSubmit}
         cancelPath="/academics/undergraduate/general-studies-requirements"

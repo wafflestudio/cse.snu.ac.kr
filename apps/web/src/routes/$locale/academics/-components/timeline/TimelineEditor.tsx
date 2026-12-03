@@ -37,13 +37,13 @@ export default function TimelineEditor({
   return (
     <FormProvider {...formMethods}>
       <Form>
-        <Fieldset title="연도" spacing="6" titleSpacing="2" required>
+        <Fieldset title="연도" required>
           <Form.Text
             name="year"
-            maxWidth="w-[55px]"
+            size="sm"
             disabled={defaultValues !== undefined}
             options={{
-              required: { value: true, message: '연도를 입력해주세요.' },
+              required: { value: true, message: '연도를 입력해 주세요.' },
               valueAsNumber: true,
             }}
           />
@@ -52,7 +52,7 @@ export default function TimelineEditor({
           <Form.HTML
             name="description"
             options={{
-              required: { value: true, message: '내용을 입력해주세요.' },
+              required: { value: true, message: '내용을 입력해 주세요.' },
             }}
           />
         </Fieldset.HTML>

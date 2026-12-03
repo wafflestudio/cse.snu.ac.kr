@@ -52,14 +52,16 @@ export default function ResearchGroupEditor({
           에서 수정할 수 있습니다.
         </div>
 
-        <LanguagePicker selected={language} onChange={setLanguage} />
-        {language === 'ko' && <Editor language="ko" />}
-        {language === 'en' && <Editor language="en" />}
+        <LanguagePicker selected={language} onChange={setLanguage}>
+          {/* key: 언어를 바꾸면 입력란을 새로 그린다(값은 react-hook-form 에 남는다). */}
+          <Editor key={language} language={language} />
+        </LanguagePicker>
 
         <Form.Action
           onCancel={onCancel}
           onSubmit={handleSubmit(onSubmit)}
           onDelete={onDelete}
+          deleteLabel={`‘${defaultValues?.ko.name}’ 연구 스트림`}
         />
       </Form>
     </FormProvider>
@@ -69,11 +71,11 @@ export default function ResearchGroupEditor({
 const Editor = ({ language }: { language: Language }) => {
   return (
     <>
-      <Fieldset title="스트림 이름" spacing="8" required>
+      <Fieldset title="스트림 이름" required>
         <Form.Text
           name={`${language}.name`}
           options={{
-            required: { value: true, message: '이름을 입력해주세요.' },
+            required: { value: true, message: '이름을 입력해 주세요.' },
           }}
         />
       </Fieldset>
@@ -82,7 +84,7 @@ const Editor = ({ language }: { language: Language }) => {
         <Form.HTML
           name={`${language}.description`}
           options={{
-            required: { value: true, message: '내용을 입력해주세요.' },
+            required: { value: true, message: '내용을 입력해 주세요.' },
           }}
         />
       </Fieldset.HTML>
@@ -90,7 +92,7 @@ const Editor = ({ language }: { language: Language }) => {
       <Fieldset.Image>
         <label
           htmlFor="image"
-          className="mb-3 whitespace-pre-wrap text-sm font-normal tracking-wide text-neutral-500"
+          className="mb-3 whitespace-pre-wrap type-meta tracking-wide text-neutral-500"
         >
           글 우측 상단에 들어가는 이미지입니다.
         </label>

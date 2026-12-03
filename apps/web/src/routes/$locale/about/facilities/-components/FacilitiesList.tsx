@@ -1,4 +1,5 @@
 import { useRouter } from '@tanstack/react-router';
+import { MapPin } from 'lucide-react';
 import { useState } from 'react';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import AlertDialog from '@/components/ui/AlertDialog';
@@ -10,7 +11,6 @@ import { useLanguage } from '@/hooks/useLanguage';
 import type { Facility, FacilityWithLanguage } from '@/types/api';
 import { api } from '@/utils/api';
 import type { ViewerHtml } from '@/utils/csp';
-import DistanceIcon from '../assets/distance.svg?react';
 
 export default function FacilitiesList({
   facilities,
@@ -18,7 +18,7 @@ export default function FacilitiesList({
   facilities: ProcessedFacility[];
 }) {
   return (
-    <div className="mt-[-20px] flex flex-col divide-y divide-neutral-200">
+    <div className="-mt-6 flex flex-col divide-y divide-neutral-200">
       {facilities.map((facility) => (
         <FacilitiesRow key={facility.id} facility={facility} />
       ))}
@@ -45,20 +45,17 @@ function FacilitiesRow({ facility }: { facility: ProcessedFacility }) {
 
   return (
     <>
-      <article className="flex flex-col-reverse items-start justify-between gap-5 py-5 sm:flex-row">
+      <article className="flex flex-col-reverse items-start justify-between gap-6 py-6 sm:flex-row">
         <div className="flex flex-col sm:w-142">
-          <h3 className="mb-3 text-base font-bold leading-5">
-            {facility.name}
-          </h3>
+          <h3 className="mb-2 type-item">{facility.name}</h3>
           <HTMLViewer html={facility.description} />
-          <div className="flex translate-x-[-4px] items-start gap-px">
-            <DistanceIcon className="shrink-0" />
-            <p className="pt-0.5 text-md text-neutral-500">
-              {facility.locations.join(', ')}
-            </p>
+          {/* 글이 여러 줄이 될 수 있다 — 아이콘 높이(1.2em)가 줄높이(1.2)와 같아 items-start 면 첫 줄 가운데에 선다. */}
+          <div className="flex items-start gap-1 type-ui text-neutral-500">
+            <MapPin className="shrink-0" />
+            <p>{facility.locations.join(', ')}</p>
           </div>
           <LoginVisible allow="ROLE_STAFF">
-            <div className="mt-5 flex gap-3">
+            <div className="mt-6 flex gap-3">
               <Button
                 variant="secondary"
                 size="md"
@@ -83,7 +80,7 @@ function FacilitiesRow({ facility }: { facility: ProcessedFacility }) {
       <AlertDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        description="시설을 삭제하시겠습니까?"
+        description={`‘${facility.name}’ 시설을 삭제하시겠습니까?\n되돌릴 수 없습니다.`}
         confirmText="삭제"
         onConfirm={handleDelete}
       />
@@ -98,7 +95,7 @@ function FacilitiesRowImage({ imageURL }: { imageURL: string }) {
         alt="대표 이미지"
         src={encodeURI(imageURL)}
         // 모바일 w-full, 데스크톱 sm:w-60(240px)
-        sizes="(min-width: 640px) 240px, 100vw"
+        sizes="(min-width: 1024px) 240px, 100vw"
         className="absolute inset-0 h-full w-full object-cover"
       />
     </div>

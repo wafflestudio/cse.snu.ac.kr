@@ -41,9 +41,12 @@ export default function Pagination({
     });
   };
 
+  // 쪽이 하나뿐이면 그리지 않는다(/design-system/list).
+  if (safeTotalPages <= 1) return null;
+
   return (
     <div className={clsx('flex justify-center', disabled && 'opacity-30')}>
-      <ul className="mx-auto flex h-6 gap-x-2 tracking-wide text-neutral-800">
+      <ul className="mx-auto flex h-6 gap-x-2 tracking-wide text-neutral-950">
         <li className="flex">
           <PaginationArrow
             icon={ChevronsLeft}
@@ -110,15 +113,15 @@ function PaginationArrow({
   ariaLabel,
 }: PaginationArrowProps) {
   return disabled ? (
-    <Icon className="pointer-events-none h-6 w-6 cursor-default text-neutral-400" />
+    <Icon className="pointer-events-none m-0.5 size-5 cursor-default text-neutral-300" />
   ) : (
     <button
       type="button"
       onClick={onClick}
-      className="cursor-pointer hover:text-main-orange"
+      className="cursor-pointer p-0.5 hover:text-main-orange"
       aria-label={ariaLabel}
     >
-      <Icon className="h-6 w-6" />
+      <Icon className="size-5" />
     </button>
   );
 }
@@ -157,7 +160,7 @@ function PaginationNumber({
       onClick={onClick}
       aria-current={isSelected ? 'page' : undefined}
     >
-      <span className={clsx('text-md', isSelected && 'font-bold underline')}>
+      <span className={clsx('type-ui', isSelected && 'font-bold underline')}>
         {num}
       </span>
     </button>

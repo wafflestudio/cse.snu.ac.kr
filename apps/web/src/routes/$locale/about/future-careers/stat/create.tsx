@@ -10,7 +10,6 @@ import Form from '@/components/form/Form';
 import PageLayout from '@/components/layout/PageLayout';
 import { toast, toastError } from '@/components/ui/sonner';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useAboutSubNav } from '@/hooks/useSubNav';
 import { api } from '@/utils/api';
 
 const COMPANY_LIST = [
@@ -61,7 +60,6 @@ function CareerStatCreatePage() {
   const { localizedPath } = useLanguage({
     '졸업생 진로': 'Future Careers',
   });
-  const subNav = useAboutSubNav();
   const navigate = useNavigate();
 
   const formMethods = useForm<CareerStat>({ defaultValues: DEFAULT_STATS });
@@ -85,14 +83,14 @@ function CareerStatCreatePage() {
   };
 
   return (
-    <PageLayout title="졸업생 진로 현황 추가" titleSize="xl" subNav={subNav}>
+    <PageLayout title="졸업생 진로 현황 추가">
       <FormProvider {...formMethods}>
         <Form>
-          <Fieldset title="연도" spacing="6" required>
-            <Form.Text name="year" maxWidth="w-[55px]" />
+          <Fieldset title="연도" required>
+            <Form.Text name="year" size="sm" />
           </Fieldset>
 
-          <div className="border-y border-neutral-300 text-xs font-normal sm:w-[432px]">
+          <div className="border-y border-neutral-300 type-ui sm:w-[432px]">
             <TableHeader />
             <TableBody />
           </div>
@@ -109,7 +107,7 @@ function TableHeader() {
       <div className="w-25" />
       {DEGREE_LIST.map((degree) => (
         <div key={degree} className="flex flex-1 items-center justify-center">
-          <p className="text-sm">{DEGREE_MAP[degree]}</p>
+          <p className="type-label">{DEGREE_MAP[degree]}</p>
         </div>
       ))}
     </div>
@@ -125,19 +123,15 @@ function TableBody() {
       key={idx}
       className="flex flex-1 flex-row border-b border-neutral-200 last:border-0"
     >
-      <div className="flex w-25 items-center justify-center bg-neutral-100 text-sm">
+      <div className="flex w-25 items-center justify-center bg-neutral-100 type-ui">
         {COMPANY_MAP[stat.career]}
       </div>
       {DEGREE_LIST.map((degree) => (
         <div
           key={degree}
-          className="flex flex-1 items-center justify-center py-1.5 text-md"
+          className="flex flex-1 items-center justify-center py-2 type-ui"
         >
-          <Form.Text
-            name={`statList.${idx}.${degree}`}
-            maxWidth="max-w-[80px]"
-            textCenter
-          />
+          <Form.Text name={`statList.${idx}.${degree}`} size="sm" />
         </div>
       ))}
     </div>

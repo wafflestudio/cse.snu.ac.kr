@@ -24,7 +24,7 @@ test.describe('명예교수 - 추가/편집/삭제 플로우', () => {
     await loginAsStaff(page);
 
     // === 추가 === (FacultyEditor, status=INACTIVE)
-    await page.getByRole('link', { name: '추가하기' }).click();
+    await page.getByRole('link', { name: '역대 교수 추가' }).click();
     await page.waitForURL(/\/people\/faculty\/create/);
     await fillTextInput(page, 'ko.name', koName);
     await fillTextInput(page, 'ko.academicRank', '명예교수');
@@ -55,7 +55,7 @@ test.describe('명예교수 - 추가/편집/삭제 플로우', () => {
     await page.waitForURL(/\/people\/emeritus-faculty\/\d+\/edit/);
     await deleteItem(
       page,
-      '확인',
+      '삭제',
       page.getByRole('button', { name: '삭제' }).last(),
     );
     await expect(page.getByText('역대 교수진을 삭제했습니다.')).toBeVisible();

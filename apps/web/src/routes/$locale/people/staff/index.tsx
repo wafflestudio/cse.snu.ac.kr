@@ -39,21 +39,20 @@ function StaffPage() {
   return (
     <PageLayout
       title={t('행정직원')}
-      titleSize="xl"
       subNav={subNav}
       pageTitle={meta.title}
       pageDescription={meta.description}
       noImageIndex
     >
       <LoginVisible allow="ROLE_STAFF">
-        <div className="mb-7 flex justify-end">
+        <div className="mb-8 flex justify-end">
           <Button
-            variant="neutral"
+            variant="primary"
             size="md"
             as="link"
             to={localizedPath('/people/staff/create')}
           >
-            추가하기
+            행정직원 추가
           </Button>
         </div>
       </LoginVisible>

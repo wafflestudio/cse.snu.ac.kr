@@ -3,6 +3,7 @@ import LoginVisible from '@/components/feature/auth/LoginVisible';
 import SearchBox from '@/components/feature/SearchBox';
 import PageLayout from '@/components/layout/PageLayout';
 import Button from '@/components/ui/Button';
+import EmptyState from '@/components/ui/EmptyState';
 import Pagination from '@/components/ui/Pagination';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useCommunitySubNav } from '@/hooks/useSubNav';
@@ -54,7 +55,6 @@ function NewsPage() {
   return (
     <PageLayout
       title={t('새 소식')}
-      titleSize="xl"
       subNav={subNav}
       pageTitle={meta.title}
       pageDescription={meta.description}
@@ -64,15 +64,15 @@ function NewsPage() {
       <Pagination page={pageNum} totalPages={totalPages} />
 
       <LoginVisible allow="ROLE_STAFF">
-        <div className="mt-[40px] flex justify-end">
+        <div className="mt-12 flex justify-end">
           <span className="ml-4">
             <Button
-              variant="neutral"
+              variant="primary"
               size="md"
               as="link"
               to={localizedPath('/community/news/create')}
             >
-              새 게시글
+              새 게시물
             </Button>
           </span>
         </div>
@@ -92,12 +92,14 @@ function NewsList({ posts }: NewsListProps) {
 
   if (posts.length === 0) {
     return (
-      <p className="mx-2.5 mb-8 mt-6">{t('검색 결과가 존재하지 않습니다.')}</p>
+      <div className="mt-8 mb-8">
+        <EmptyState>{t('검색 결과가 존재하지 않습니다.')}</EmptyState>
+      </div>
     );
   }
 
   return (
-    <div className="mb-8 mt-10 flex flex-col gap-5 sm:mx-10">
+    <div className="mb-8 mt-8 flex flex-col gap-6">
       {posts.map((post) => (
         <NewsListRow key={post.id} post={post} />
       ))}

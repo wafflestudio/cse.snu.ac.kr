@@ -1,10 +1,10 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { Search } from 'lucide-react';
 import { type ChangeEvent, type FormEvent, useEffect, useState } from 'react';
+import SearchInput from '@/components/ui/SearchInput';
 import { useLanguage } from '@/hooks/useLanguage';
 
 export default function SeminarSearchBar() {
-  const { t } = useLanguage({ 검색: 'Search' });
+  const { t } = useLanguage({ 검색: 'Search', 검색어: 'Keyword' });
   const navigate = useNavigate();
   const search = useSearch({ strict: false });
   const keyword = search.keyword ?? '';
@@ -31,27 +31,15 @@ export default function SeminarSearchBar() {
     });
   };
 
+  // 태그 없는 검색이라 이름 없이 칸만 두고 자리표시로 알린다.
   return (
-    <form className="flex w-fit items-center gap-5" onSubmit={handleSubmit}>
-      <label htmlFor="seminar-search" className="font-bold">
-        {t('검색')}
-      </label>
-      <div className="flex h-7.5 w-60 items-center rounded-sm bg-neutral-100 pr-3">
-        <input
-          type="text"
-          id="seminar-search"
-          className="autofill-bg-neutral-100 w-full rounded-sm bg-transparent px-2 text-sm tracking-wide outline-none"
-          value={text}
-          onChange={handleChange}
-        />
-        <button
-          type="submit"
-          className="text-neutral-800 hover:text-neutral-500"
-          aria-label={t('검색')}
-        >
-          <Search className="h-5 w-5" strokeWidth={1.5} />
-        </button>
-      </div>
+    <form className="w-full" onSubmit={handleSubmit}>
+      <SearchInput
+        ariaLabel={t('검색')}
+        placeholder={t('검색어')}
+        value={text}
+        onChange={handleChange}
+      />
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import PageLayout from '@/components/layout/PageLayout';
+import PageBand from '@/components/layout/PageLayout/PageBand';
 import Attachments from '@/components/ui/Attachments';
 import Button from '@/components/ui/Button';
 import HTMLViewer from '@/components/ui/HTMLViewer';
@@ -10,7 +11,6 @@ import { prepareHtmlForViewer } from '@/serverFns/prepareHtmlForViewer';
 import commonTranslations from '@/translations.json';
 import type { AboutContent } from '@/types/api';
 import { api } from '@/utils/api';
-import ContentSection from '../-components/ContentSection';
 import brochure1 from '../assets/brochure1.avif';
 import brochure2 from '../assets/brochure2.avif';
 
@@ -41,8 +41,7 @@ function Overview() {
   return (
     <PageLayout
       title={t('학부 소개')}
-      titleSize="xl"
-      padding="none"
+      bands
       pageTitle={meta.title}
       pageDescription={meta.description}
       subNav={{
@@ -60,7 +59,7 @@ function Overview() {
         ],
       }}
     >
-      <ContentSection tone="neutral" padding="overviewTop">
+      <PageBand tone="gray">
         <LoginVisible allow="ROLE_STAFF">
           <div className="mb-8 text-right">
             <Button
@@ -73,8 +72,8 @@ function Overview() {
             </Button>
           </div>
         </LoginVisible>
-        <div className="flex flex-col-reverse items-start gap-6 sm:flex-row sm:gap-10">
-          <div className="sm:w-[20rem] sm:grow">
+        <div className="flex flex-col-reverse items-start gap-6 sm:flex-row sm:gap-12">
+          <div className="sm:w-80 sm:grow">
             <HTMLViewer html={description} />
           </div>
           {imageURL && (
@@ -85,16 +84,16 @@ function Overview() {
                 width={320}
                 height={216}
                 // 모바일 w-full, 데스크톱 sm:w-80(320px)
-                sizes="(min-width: 640px) 320px, 100vw"
+                sizes="(min-width: 1024px) 320px, 100vw"
                 className="w-full object-contain sm:w-80"
               />
             </div>
           )}
         </div>
-      </ContentSection>
-      <ContentSection tone="white" padding="overviewBottom">
-        <h2 className="mb-6 text-base font-semibold">{t('학부 소개 책자')}</h2>
-        <div className="mb-10 flex flex-col gap-6 sm:flex-row">
+      </PageBand>
+      <PageBand>
+        <h2 className="mb-4 type-item">{t('학부 소개 책자')}</h2>
+        <div className="mb-12 flex flex-col gap-6 sm:flex-row">
           <Image
             src={brochure1}
             width={227}
@@ -111,7 +110,7 @@ function Overview() {
           />
         </div>
         <Attachments files={attachments ?? []} />
-      </ContentSection>
+      </PageBand>
     </PageLayout>
   );
 }

@@ -1,36 +1,31 @@
 import { createFileRoute } from '@tanstack/react-router';
 import SearchBox from '@/components/feature/SearchBox';
 import PageLayout from '@/components/layout/PageLayout';
+import EmptyState from '@/components/ui/EmptyState';
 import { useLanguage } from '@/hooks/useLanguage';
 import { stringArrayParam, stringParam } from '@/utils/searchSchema';
 import { fetchSearchPage } from './-api';
 import SearchResultList from './-components/SearchResultList';
 import NoSearchResult from './-components/ui/NoSearchResult';
 import { SEARCH_TAGS } from './-searchTypes';
-import MagnificentGlass from './assets/magnificent_glass.svg?react';
 
 function SearchPage() {
   const { keyword, tag, result, tooShort } = Route.useLoaderData();
   const { t, locale } = useLanguage();
 
   return (
-    <PageLayout title={t('통합 검색')} titleSize="xl" titleMargin="mb-11">
+    <PageLayout title={t('통합 검색')}>
       <SearchBox tags={[...SEARCH_TAGS]} formOnly />
 
       {tooShort && (
-        <div className="flex flex-col items-center">
-          <p className="text-base font-medium text-neutral-300">
-            {t('검색어를 두글자 이상 입력해주세요')}
-          </p>
-          <MagnificentGlass />
-        </div>
+        <EmptyState>{t('검색어를 두 글자 이상 입력해 주세요.')}</EmptyState>
       )}
 
       {!tooShort && keyword && result?.total === 0 && <NoSearchResult />}
 
       {!tooShort && keyword && result && result.total > 0 && (
         <>
-          <p className="mb-11 ml-3 text-md text-neutral-500 sm:mb-14">
+          <p className="mb-6 border-b border-neutral-200 pb-4 type-meta text-neutral-500">
             {locale === 'en'
               ? `${result.total} results`
               : `${result.total}개의 검색결과`}

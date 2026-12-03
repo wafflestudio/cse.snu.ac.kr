@@ -1,38 +1,32 @@
+import type { ReactNode } from 'react';
+import Tabs from '@/components/ui/Tabs';
+
 export type Language = 'ko' | 'en';
 
-const LANGUAGE: Record<Language, string> = {
-  ko: '한글',
-  en: 'English',
-};
+const OPTIONS = [
+  { value: 'ko', label: '한글' },
+  { value: 'en', label: 'English' },
+] as const satisfies readonly { value: Language; label: string }[];
 
+// 편집 언어 전환은 값을 저장하지 않고 같은 자리의 입력란을 바꾸니 탭이다(/design-system/selection).
+// children 은 고른 언어의 입력란 — 탭 패널(tabpanel) 안에 그려져 탭과 이어진다.
 export default function LanguagePicker({
   selected,
   onChange,
+  children,
 }: {
   selected: Language;
   onChange: (language: Language) => void;
+  children: ReactNode;
 }) {
   return (
-    <div className="mb-9 flex gap-3">
-      {(Object.keys(LANGUAGE) as Language[]).map((language) => (
-        <span key={language}>
-          <input
-            id={language}
-            type="radio"
-            name="language"
-            value={language}
-            checked={selected === language}
-            className="peer appearance-none"
-            onChange={() => onChange(language)}
-          />
-          <label
-            htmlFor={language}
-            className="cursor-pointer pb-1 font-semibold text-neutral-300 peer-checked:border-b-2 peer-checked:border-b-neutral-800 peer-checked:text-neutral-800"
-          >
-            {LANGUAGE[language]}
-          </label>
-        </span>
-      ))}
-    </div>
+    <Tabs
+      tabs={OPTIONS}
+      value={selected}
+      onChange={onChange}
+      ariaLabel="편집 언어"
+    >
+      {children}
+    </Tabs>
   );
 }

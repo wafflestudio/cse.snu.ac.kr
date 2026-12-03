@@ -65,45 +65,48 @@ export default function StaffEditor({
   return (
     <FormProvider {...formMethods}>
       <Form>
-        <Fieldset title="사진" spacing="12" titleSpacing="2">
+        <Fieldset title="사진">
           <label
             htmlFor="image"
-            className="mb-3 whitespace-pre-wrap text-sm font-normal tracking-wide text-neutral-500"
+            className="mb-3 whitespace-pre-wrap type-meta tracking-wide text-neutral-500"
           >
             3:4 비율의 증명사진이 가장 적합합니다.
           </label>
           <Form.Image name="image" />
         </Fieldset>
 
-        <Form.Section title="연락처 정보" titleSpacing="3" spacing="12">
-          <Fieldset title="전화번호" spacing="5" titleSpacing="2" required>
+        <Form.Section title="연락처 정보">
+          <Fieldset title="전화번호" required>
             <Form.Text
               name="phone"
-              maxWidth="max-w-[20rem]"
+              size="md"
               placeholder="예: (02) 880-7302"
               options={{
-                required: { value: true, message: '전화번호를 입력해주세요.' },
+                required: { value: true, message: '전화번호를 입력해 주세요.' },
               }}
             />
           </Fieldset>
-          <Fieldset title="이메일" titleSpacing="2" required>
+          <Fieldset title="이메일" required>
             <Form.Text
               name="email"
-              maxWidth="max-w-[25rem]"
+              size="lg"
               options={{
-                required: { value: true, message: '이메일을 입력해주세요.' },
+                required: { value: true, message: '이메일을 입력해 주세요.' },
               }}
             />
           </Fieldset>
         </Form.Section>
 
-        <LanguagePicker selected={language} onChange={setLanguage} />
-        {language === 'ko' && <TranslationEditor language="ko" />}
-        {language === 'en' && <TranslationEditor language="en" />}
+        <LanguagePicker selected={language} onChange={setLanguage}>
+          {/* key: 언어를 바꾸면 입력란을 새로 그린다(값은 react-hook-form 에 남는다). */}
+          <TranslationEditor key={language} language={language} />
+        </LanguagePicker>
+
         <Form.Action
           onCancel={onCancel}
           onSubmit={handleSubmit(onSubmit)}
           onDelete={onDelete}
+          deleteLabel={`‘${defaultValues?.ko?.name}’ 행정직원`}
         />
       </Form>
     </FormProvider>
@@ -113,36 +116,36 @@ export default function StaffEditor({
 const TranslationEditor = ({ language }: { language: Language }) => {
   return (
     <>
-      <Fieldset title="이름" spacing="5" titleSpacing="2" required>
+      <Fieldset title="이름" required>
         <Form.Text
           name={`${language}.name`}
-          maxWidth="max-w-[30rem]"
+          size="lg"
           options={{
-            required: { value: true, message: '이름을 입력해주세요.' },
+            required: { value: true, message: '이름을 입력해 주세요.' },
           }}
         />
       </Fieldset>
-      <Fieldset title="위치" spacing="5" titleSpacing="2" required>
+      <Fieldset title="위치" required>
         <Form.Text
           name={`${language}.office`}
-          maxWidth="max-w-[20rem]"
+          size="md"
           placeholder="예: 301동 316호"
           options={{
-            required: { value: true, message: '위치를 입력해주세요.' },
+            required: { value: true, message: '위치를 입력해 주세요.' },
           }}
         />
       </Fieldset>
-      <Fieldset title="업무 요약" spacing="10" titleSpacing="2" required>
+      <Fieldset title="업무 요약" required>
         <Form.Text
           name={`${language}.role`}
-          maxWidth="max-w-[30rem]"
+          size="lg"
           placeholder="예: 교원인사, 일반서무 등"
           options={{
-            required: { value: true, message: '업무 요약을 입력해주세요.' },
+            required: { value: true, message: '업무 요약을 입력해 주세요.' },
           }}
         />
       </Fieldset>
-      <Fieldset title="주요 업무" spacing="2.5" titleSpacing="2" required>
+      <Fieldset title="주요 업무" required>
         <Form.TextList
           name={`${language}.tasks`}
           placeholder="예: 학부생 수료, 졸업사정 및 논문 관리"

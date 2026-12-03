@@ -71,7 +71,7 @@ function FacultyEdit() {
   };
 
   return (
-    <PageLayout title="교수진 편집" titleSize="xl" padding="default">
+    <PageLayout title="교수진 편집">
       <FacultyEditor
         defaultValues={faculty}
         labs={labs}

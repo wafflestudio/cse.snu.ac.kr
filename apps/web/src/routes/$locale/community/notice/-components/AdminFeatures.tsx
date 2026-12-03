@@ -31,7 +31,7 @@ export default function AdminFeatures({
         json: { idList: Array.from(selectedIds) },
       });
 
-      toast.success('선택된 공지를 삭제했습니다.');
+      toast.success('선택한 공지를 삭제했습니다.');
       router.invalidate();
     } catch (error) {
       toastError(error);
@@ -47,7 +47,7 @@ export default function AdminFeatures({
         json: { idList: Array.from(selectedIds) },
       });
 
-      toast.success('선택된 공지를 고정 해제했습니다.');
+      toast.success('선택한 공지를 고정 해제했습니다.');
       router.invalidate();
     } catch (error) {
       toastError(error);
@@ -57,15 +57,12 @@ export default function AdminFeatures({
 
   return (
     <>
-      <div className="mx-2.5 mt-12 flex">
+      <div className="mt-12 flex">
         {isEditMode && (
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1">
-              <SquareCheck
-                className="h-[18px] w-[18px] text-neutral-500"
-                strokeWidth={1.5}
-              />
-              <span className="text-sm tracking-wide text-neutral-500">
+            <div className="flex items-center gap-1 type-meta text-neutral-500">
+              <SquareCheck />
+              <span className="tracking-wide">
                 {selectedIds.size}개 게시물 선택
               </span>
             </div>
@@ -87,33 +84,33 @@ export default function AdminFeatures({
             </Button>
           </div>
         )}
-        <div className="ml-auto flex items-center">
-          <Button variant="primary" size="md" onClick={toggleEditMode}>
+        <div className="ml-auto flex items-center gap-3">
+          <Button
+            variant={isEditMode ? 'primary' : 'secondary'}
+            onClick={toggleEditMode}
+          >
             {isEditMode ? '완료' : '편집'}
           </Button>
-          <span className="ml-4">
-            {isEditMode ? (
-              <Button variant="neutral" size="md" disabled>
-                새 게시글
-              </Button>
-            ) : (
-              <Button
-                variant="neutral"
-                size="md"
-                as="link"
-                to={localizedPath('/community/notice/create')}
-              >
-                새 게시글
-              </Button>
-            )}
-          </span>
+          {isEditMode ? (
+            <Button variant="primary" disabled>
+              새 게시물
+            </Button>
+          ) : (
+            <Button
+              variant="primary"
+              as="link"
+              to={localizedPath('/community/notice/create')}
+            >
+              새 게시물
+            </Button>
+          )}
         </div>
       </div>
 
       <AlertDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        description="선택한 게시글을 모두 삭제하시겠습니까?"
+        description={`선택한 공지 ${selectedIds.size}개를 삭제하시겠습니까?\n되돌릴 수 없습니다.`}
         confirmText="삭제"
         onConfirm={handleBatchDelete}
       />
@@ -121,7 +118,7 @@ export default function AdminFeatures({
       <AlertDialog
         open={showUnpinDialog}
         onOpenChange={setShowUnpinDialog}
-        description="선택한 게시글을 모두 고정 해제하시겠습니까?"
+        description={`선택한 공지 ${selectedIds.size}개를 고정 해제하시겠습니까?`}
         confirmText="고정 해제"
         onConfirm={handleBatchUnpin}
       />
