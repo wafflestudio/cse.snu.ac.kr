@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import PageLayout from '@/components/layout/PageLayout';
 import { toast, toastError } from '@/components/ui/sonner';
 import { useLanguage } from '@/hooks/useLanguage';
-import { useAcademicsSubNav } from '@/hooks/useSubNav';
 import TimelineEditor, {
   type TimelineFormData,
 } from '@/routes/$locale/academics/-components/timeline/TimelineEditor';
@@ -16,7 +15,6 @@ function CurriculumEditPage() {
   const { localizedPath, t } = useLanguage({
     '전공 이수 표준 형태 편집': 'Edit Curriculum',
   });
-  const subNav = useAcademicsSubNav();
   const navigate = useNavigate();
 
   const title = t('전공 이수 표준 형태 편집');
@@ -43,7 +41,7 @@ function CurriculumEditPage() {
         { body: formData },
       );
 
-      toast.success('수정에 성공했습니다.');
+      toast.success('전공 이수 표준 형태를 수정했습니다.');
       navigate({ to: localizedPath('/academics/undergraduate/curriculum') });
     } catch (error) {
       toastError(error);
@@ -51,7 +49,7 @@ function CurriculumEditPage() {
   };
 
   return (
-    <PageLayout title={title} titleSize="xl" subNav={subNav}>
+    <PageLayout title={title}>
       <TimelineEditor
         onSubmit={onSubmit}
         cancelPath="/academics/undergraduate/curriculum"

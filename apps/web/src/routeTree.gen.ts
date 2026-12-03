@@ -16,6 +16,8 @@ import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
 import { Route as DotinternalIndexRouteImport } from './routes/[.]internal/index'
 import { Route as DotinternalEditRouteImport } from './routes/[.]internal/edit'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
+import { Route as DesignSystemIndexRouteImport } from './routes/design-system/index'
+import { Route as DesignSystemSectionRouteImport } from './routes/design-system/$section'
 import { Route as SitemapFileRouteImport } from './routes/sitemap/$file'
 import { Route as Locale1010ProjectIndexRouteImport } from './routes/$locale/10-10-project/index'
 import { Route as Locale1010ProjectManagerRouteImport } from './routes/$locale/10-10-project/manager'
@@ -46,6 +48,7 @@ import { Route as LocaleAboutOverviewEditRouteImport } from './routes/$locale/ab
 import { Route as LocaleAboutStudentClubsIndexRouteImport } from './routes/$locale/about/student-clubs/index'
 import { Route as LocaleAboutStudentClubsCreateRouteImport } from './routes/$locale/about/student-clubs/create'
 import { Route as LocaleAboutStudentClubsEditRouteImport } from './routes/$locale/about/student-clubs/edit'
+import { Route as LocaleAcademicsStudentTypeIndexRouteImport } from './routes/$locale/academics/$studentType/index'
 import { Route as LocaleAcademicsStudentTypeCoursesRouteImport } from './routes/$locale/academics/$studentType/courses'
 import { Route as LocaleCommunityFacultyRecruitmentIndexRouteImport } from './routes/$locale/community/faculty-recruitment/index'
 import { Route as LocaleCommunityFacultyRecruitmentEditRouteImport } from './routes/$locale/community/faculty-recruitment/edit'
@@ -143,6 +146,16 @@ const DotinternalEditRoute = DotinternalEditRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignSystemIndexRoute = DesignSystemIndexRouteImport.update({
+  id: '/design-system/',
+  path: '/design-system/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DesignSystemSectionRoute = DesignSystemSectionRouteImport.update({
+  id: '/design-system/$section',
+  path: '/design-system/$section',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapFileRoute = SitemapFileRouteImport.update({
@@ -309,6 +322,12 @@ const LocaleAboutStudentClubsEditRoute =
     id: '/about/student-clubs/edit',
     path: '/about/student-clubs/edit',
     getParentRoute: () => LocaleRouteRoute,
+  } as any)
+const LocaleAcademicsStudentTypeIndexRoute =
+  LocaleAcademicsStudentTypeIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => LocaleAcademicsStudentTypeRoute,
   } as any)
 const LocaleAcademicsStudentTypeCoursesRoute =
   LocaleAcademicsStudentTypeCoursesRouteImport.update({
@@ -694,10 +713,12 @@ export interface FileRoutesByFullPath {
   '/img': typeof ImgRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.internal/edit': typeof DotinternalEditRoute
+  '/design-system/$section': typeof DesignSystemSectionRoute
   '/sitemap/$file': typeof SitemapFileRoute
   '/$locale/': typeof LocaleIndexRoute
   '/.internal/': typeof DotinternalIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/design-system/': typeof DesignSystemIndexRoute
   '/$locale/10-10-project/manager': typeof Locale1010ProjectManagerRoute
   '/$locale/10-10-project/participants': typeof Locale1010ProjectParticipantsRoute
   '/$locale/10-10-project/proposal': typeof Locale1010ProjectProposalRoute
@@ -741,6 +762,7 @@ export interface FileRoutesByFullPath {
   '/$locale/about/future-careers/': typeof LocaleAboutFutureCareersIndexRoute
   '/$locale/about/overview/': typeof LocaleAboutOverviewIndexRoute
   '/$locale/about/student-clubs/': typeof LocaleAboutStudentClubsIndexRoute
+  '/$locale/academics/$studentType/': typeof LocaleAcademicsStudentTypeIndexRoute
   '/$locale/community/faculty-recruitment/': typeof LocaleCommunityFacultyRecruitmentIndexRoute
   '/$locale/community/jobs/': typeof LocaleCommunityJobsIndexRoute
   '/$locale/community/news/': typeof LocaleCommunityNewsIndexRoute
@@ -795,17 +817,18 @@ export interface FileRoutesByTo {
   '/img': typeof ImgRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.internal/edit': typeof DotinternalEditRoute
+  '/design-system/$section': typeof DesignSystemSectionRoute
   '/sitemap/$file': typeof SitemapFileRoute
   '/$locale': typeof LocaleIndexRoute
   '/.internal': typeof DotinternalIndexRoute
   '/admin': typeof AdminIndexRoute
+  '/design-system': typeof DesignSystemIndexRoute
   '/$locale/10-10-project/manager': typeof Locale1010ProjectManagerRoute
   '/$locale/10-10-project/participants': typeof Locale1010ProjectParticipantsRoute
   '/$locale/10-10-project/proposal': typeof Locale1010ProjectProposalRoute
   '/$locale/about/contact': typeof LocaleAboutContactRoute
   '/$locale/about/greetings': typeof LocaleAboutGreetingsRoute
   '/$locale/about/history': typeof LocaleAboutHistoryRoute
-  '/$locale/academics/$studentType': typeof LocaleAcademicsStudentTypeRouteWithChildren
   '/$locale/reservations/introduction': typeof LocaleReservationsIntroductionRoute
   '/$locale/reservations/privacy-policy': typeof LocaleReservationsPrivacyPolicyRoute
   '/$locale/10-10-project': typeof Locale1010ProjectIndexRoute
@@ -842,6 +865,7 @@ export interface FileRoutesByTo {
   '/$locale/about/future-careers': typeof LocaleAboutFutureCareersIndexRoute
   '/$locale/about/overview': typeof LocaleAboutOverviewIndexRoute
   '/$locale/about/student-clubs': typeof LocaleAboutStudentClubsIndexRoute
+  '/$locale/academics/$studentType': typeof LocaleAcademicsStudentTypeIndexRoute
   '/$locale/community/faculty-recruitment': typeof LocaleCommunityFacultyRecruitmentIndexRoute
   '/$locale/community/jobs': typeof LocaleCommunityJobsIndexRoute
   '/$locale/community/news': typeof LocaleCommunityNewsIndexRoute
@@ -898,10 +922,12 @@ export interface FileRoutesById {
   '/img': typeof ImgRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/.internal/edit': typeof DotinternalEditRoute
+  '/design-system/$section': typeof DesignSystemSectionRoute
   '/sitemap/$file': typeof SitemapFileRoute
   '/$locale/': typeof LocaleIndexRoute
   '/.internal/': typeof DotinternalIndexRoute
   '/admin/': typeof AdminIndexRoute
+  '/design-system/': typeof DesignSystemIndexRoute
   '/$locale/10-10-project/manager': typeof Locale1010ProjectManagerRoute
   '/$locale/10-10-project/participants': typeof Locale1010ProjectParticipantsRoute
   '/$locale/10-10-project/proposal': typeof Locale1010ProjectProposalRoute
@@ -945,6 +971,7 @@ export interface FileRoutesById {
   '/$locale/about/future-careers/': typeof LocaleAboutFutureCareersIndexRoute
   '/$locale/about/overview/': typeof LocaleAboutOverviewIndexRoute
   '/$locale/about/student-clubs/': typeof LocaleAboutStudentClubsIndexRoute
+  '/$locale/academics/$studentType/': typeof LocaleAcademicsStudentTypeIndexRoute
   '/$locale/community/faculty-recruitment/': typeof LocaleCommunityFacultyRecruitmentIndexRoute
   '/$locale/community/jobs/': typeof LocaleCommunityJobsIndexRoute
   '/$locale/community/news/': typeof LocaleCommunityNewsIndexRoute
@@ -1002,10 +1029,12 @@ export interface FileRouteTypes {
     | '/img'
     | '/sitemap.xml'
     | '/.internal/edit'
+    | '/design-system/$section'
     | '/sitemap/$file'
     | '/$locale/'
     | '/.internal/'
     | '/admin/'
+    | '/design-system/'
     | '/$locale/10-10-project/manager'
     | '/$locale/10-10-project/participants'
     | '/$locale/10-10-project/proposal'
@@ -1049,6 +1078,7 @@ export interface FileRouteTypes {
     | '/$locale/about/future-careers/'
     | '/$locale/about/overview/'
     | '/$locale/about/student-clubs/'
+    | '/$locale/academics/$studentType/'
     | '/$locale/community/faculty-recruitment/'
     | '/$locale/community/jobs/'
     | '/$locale/community/news/'
@@ -1103,17 +1133,18 @@ export interface FileRouteTypes {
     | '/img'
     | '/sitemap.xml'
     | '/.internal/edit'
+    | '/design-system/$section'
     | '/sitemap/$file'
     | '/$locale'
     | '/.internal'
     | '/admin'
+    | '/design-system'
     | '/$locale/10-10-project/manager'
     | '/$locale/10-10-project/participants'
     | '/$locale/10-10-project/proposal'
     | '/$locale/about/contact'
     | '/$locale/about/greetings'
     | '/$locale/about/history'
-    | '/$locale/academics/$studentType'
     | '/$locale/reservations/introduction'
     | '/$locale/reservations/privacy-policy'
     | '/$locale/10-10-project'
@@ -1150,6 +1181,7 @@ export interface FileRouteTypes {
     | '/$locale/about/future-careers'
     | '/$locale/about/overview'
     | '/$locale/about/student-clubs'
+    | '/$locale/academics/$studentType'
     | '/$locale/community/faculty-recruitment'
     | '/$locale/community/jobs'
     | '/$locale/community/news'
@@ -1205,10 +1237,12 @@ export interface FileRouteTypes {
     | '/img'
     | '/sitemap.xml'
     | '/.internal/edit'
+    | '/design-system/$section'
     | '/sitemap/$file'
     | '/$locale/'
     | '/.internal/'
     | '/admin/'
+    | '/design-system/'
     | '/$locale/10-10-project/manager'
     | '/$locale/10-10-project/participants'
     | '/$locale/10-10-project/proposal'
@@ -1252,6 +1286,7 @@ export interface FileRouteTypes {
     | '/$locale/about/future-careers/'
     | '/$locale/about/overview/'
     | '/$locale/about/student-clubs/'
+    | '/$locale/academics/$studentType/'
     | '/$locale/community/faculty-recruitment/'
     | '/$locale/community/jobs/'
     | '/$locale/community/news/'
@@ -1308,9 +1343,11 @@ export interface RootRouteChildren {
   ImgRoute: typeof ImgRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   DotinternalEditRoute: typeof DotinternalEditRoute
+  DesignSystemSectionRoute: typeof DesignSystemSectionRoute
   SitemapFileRoute: typeof SitemapFileRoute
   DotinternalIndexRoute: typeof DotinternalIndexRoute
   AdminIndexRoute: typeof AdminIndexRoute
+  DesignSystemIndexRoute: typeof DesignSystemIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1362,6 +1399,20 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-system/': {
+      id: '/design-system/'
+      path: '/design-system'
+      fullPath: '/design-system/'
+      preLoaderRoute: typeof DesignSystemIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/design-system/$section': {
+      id: '/design-system/$section'
+      path: '/design-system/$section'
+      fullPath: '/design-system/$section'
+      preLoaderRoute: typeof DesignSystemSectionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap/$file': {
@@ -1573,6 +1624,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/$locale/about/student-clubs/edit'
       preLoaderRoute: typeof LocaleAboutStudentClubsEditRouteImport
       parentRoute: typeof LocaleRouteRoute
+    }
+    '/$locale/academics/$studentType/': {
+      id: '/$locale/academics/$studentType/'
+      path: '/'
+      fullPath: '/$locale/academics/$studentType/'
+      preLoaderRoute: typeof LocaleAcademicsStudentTypeIndexRouteImport
+      parentRoute: typeof LocaleAcademicsStudentTypeRoute
     }
     '/$locale/academics/$studentType/courses': {
       id: '/$locale/academics/$studentType/courses'
@@ -2020,6 +2078,7 @@ declare module '@tanstack/react-router' {
 
 interface LocaleAcademicsStudentTypeRouteChildren {
   LocaleAcademicsStudentTypeCoursesRoute: typeof LocaleAcademicsStudentTypeCoursesRoute
+  LocaleAcademicsStudentTypeIndexRoute: typeof LocaleAcademicsStudentTypeIndexRoute
   LocaleAcademicsStudentTypeCourseChangesCreateRoute: typeof LocaleAcademicsStudentTypeCourseChangesCreateRoute
   LocaleAcademicsStudentTypeGuideEditRoute: typeof LocaleAcademicsStudentTypeGuideEditRoute
   LocaleAcademicsStudentTypeScholarshipCreateRoute: typeof LocaleAcademicsStudentTypeScholarshipCreateRoute
@@ -2036,6 +2095,7 @@ const LocaleAcademicsStudentTypeRouteChildren: LocaleAcademicsStudentTypeRouteCh
   {
     LocaleAcademicsStudentTypeCoursesRoute:
       LocaleAcademicsStudentTypeCoursesRoute,
+    LocaleAcademicsStudentTypeIndexRoute: LocaleAcademicsStudentTypeIndexRoute,
     LocaleAcademicsStudentTypeCourseChangesCreateRoute:
       LocaleAcademicsStudentTypeCourseChangesCreateRoute,
     LocaleAcademicsStudentTypeGuideEditRoute:
@@ -2260,9 +2320,11 @@ const rootRouteChildren: RootRouteChildren = {
   ImgRoute: ImgRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   DotinternalEditRoute: DotinternalEditRoute,
+  DesignSystemSectionRoute: DesignSystemSectionRoute,
   SitemapFileRoute: SitemapFileRoute,
   DotinternalIndexRoute: DotinternalIndexRoute,
   AdminIndexRoute: AdminIndexRoute,
+  DesignSystemIndexRoute: DesignSystemIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import {
-  getLinkGroups,
+  LINK_GROUPS,
   type LinkGroupProps,
 } from '@/components/layout/Footer/linkGroups';
 import Dialog from '@/components/ui/Dialog';
@@ -19,7 +19,7 @@ const CSEREAL_MEMBERS = [
 ];
 
 export default function Footer() {
-  const { locale, pathWithoutLocale } = useLanguage(footerTranslations);
+  const { pathWithoutLocale } = useLanguage(footerTranslations);
 
   // Main page or navigationTree의 top-level 페이지들은 dark mode
   const mode = [
@@ -35,60 +35,68 @@ export default function Footer() {
     ? 'dark'
     : 'light';
 
-  const topBg =
-    mode === 'light' ? 'bg-neutral-50' : 'bg-[#262728] sm:bg-neutral-900';
-  const bottomBg = mode === 'light' ? 'bg-neutral-100' : 'bg-[rgb(30,30,30)]';
+  const topBg = mode === 'light' ? 'bg-neutral-50' : 'bg-neutral-800';
+  const bottomBg = mode === 'light' ? 'bg-neutral-100' : 'bg-neutral-850';
   const borderTop =
     mode === 'light' ? 'border-neutral-100' : 'border-neutral-800';
 
   return (
-    <footer className={`border-t-2 ${borderTop}`}>
+    <footer
+      className={`border-t-2 ${borderTop} ${mode === 'light' ? 'surface-light' : 'surface-dark'}`}
+    >
       <div
-        className={`${topBg} flex flex-wrap gap-y-8 px-6 py-9 sm:px-15 sm:py-10`}
+        // 열은 글 길이만큼, 사이는 간격으로(모바일 24·데스크톱 48). 열 폭을 적지 않는다.
+        className={`${topBg} flex flex-wrap gap-x-6 gap-y-8 px-5 py-8 sm:gap-x-12 sm:px-15 sm:py-12`}
       >
-        {getLinkGroups(locale).map((group) => (
+        {LINK_GROUPS.map((group) => (
           <LinkGroup key={group.groupName} {...group} mode={mode} />
         ))}
       </div>
       <div
-        className={`${bottomBg} flex flex-col justify-between px-5 py-[30px] sm:flex-row sm:items-center sm:px-15 sm:py-8`}
+        className={`${bottomBg} flex flex-col justify-between px-5 py-8 sm:flex-row sm:items-center sm:gap-12 sm:px-15 sm:py-8`}
       >
-        <FooterBottomLeft />
+        <FooterBottomLeft mode={mode} />
         <FooterBottomRight />
       </div>
     </footer>
   );
 }
 
-function LinkGroup({
+// 회색 메뉴 링크의 호버(/design-system/links): 밝은 판은 짙은 주황, 어두운 판은 주황(neutral-800 위 5.3:1).
+const HOVER_CLASS = {
+  light: 'hover:text-neutral-950',
+  dark: 'hover:text-white',
+} as const;
+
+export function LinkGroup({
   groupName,
   links,
-  width,
   mode = 'light',
 }: LinkGroupProps) {
-  const { t } = useLanguage(footerTranslations);
+  const { t, localizedPath } = useLanguage(footerTranslations);
 
-  const titleColor =
-    mode === 'light' ? 'text-neutral-600' : 'text-neutral-200 sm:text-white';
-  const itemColor =
-    mode === 'light'
-      ? 'text-neutral-500'
-      : 'text-neutral-300 sm:text-neutral-500';
+  const titleColor = mode === 'light' ? 'text-neutral-600' : 'text-neutral-200';
+  const itemColor = mode === 'light' ? 'text-neutral-500' : 'text-neutral-300';
 
   return (
-    <section className={width}>
-      <h3
-        className={`${titleColor} mb-[.625rem] text-sm font-medium tracking-[0.025rem] sm:text-[0.9375rem]`}
-      >
+    <section>
+      <h3 className={`${titleColor} mb-4 type-label tracking-[0.025rem]`}>
         {groupName}
       </h3>
 
-      <ul className={`${itemColor} flex flex-col gap-2.5 text-sm font-normal`}>
+      <ul className={`${itemColor} flex flex-col gap-3 type-ui`}>
         {links.map((link, i) => (
           <li key={i}>
-            <Link to={link.href} className="whitespace-nowrap">
-              {t(link.title)}
-            </Link>
+            {/* 자리가 모자랄 때만 열 안에서 줄을 바꾼다. 바깥 사이트(More)는 주소 그대로 — 언어를 붙이면 /kohttps://… 가 된다. */}
+            {/^https?:\/\//.test(link.href) ? (
+              <a href={link.href} className={HOVER_CLASS[mode]}>
+                {t(link.title)}
+              </a>
+            ) : (
+              <Link to={localizedPath(link.href)} className={HOVER_CLASS[mode]}>
+                {t(link.title)}
+              </Link>
+            )}
           </li>
         ))}
       </ul>
@@ -96,39 +104,49 @@ function LinkGroup({
   );
 }
 
-function FooterBottomLeft() {
+// 아래 띠 글자는 바탕과 4.5:1 이상(밝은 판 600 on 100 = 7.2, 어두운 판 400 on 850 = 6.6).
+function FooterBottomLeft({ mode }: { mode: 'light' | 'dark' }) {
   const { t, localizedPath } = useLanguage(footerTranslations);
   const [cserealOpen, setCserealOpen] = useState(false);
 
   return (
-    <div className="text-xs text-neutral-500 sm:text-sm">
-      <div className="mb-1 flex gap-[1ch] [&>a]:font-bold ">
+    <div
+      className={`type-meta ${mode === 'light' ? 'text-neutral-600' : 'text-neutral-400'}`}
+    >
+      <div className="mb-1 flex gap-2 [&>a]:font-bold">
         <a
           href="https://www.snu.ac.kr/personal_information"
-          target="_blank"
-          rel="noopener noreferrer"
+          className={HOVER_CLASS[mode]}
         >
           {t('개인정보처리방침')}
         </a>
         <span>|</span>
-        <Link to={localizedPath('/about/contact')}>{t('학부 연락처')}</Link>
+        <Link
+          to={localizedPath('/about/contact')}
+          className={HOVER_CLASS[mode]}
+        >
+          {t('학부 연락처')}
+        </Link>
         <span>|</span>
-        <Link to={localizedPath('/about/directions')}>
+        <Link
+          to={localizedPath('/about/directions')}
+          className={HOVER_CLASS[mode]}
+        >
           {t('찾아오시는 길')}
         </Link>
       </div>
 
-      <address className="mb-[1.37rem] not-italic">
+      <address className="mb-6 not-italic">
         {t(
           '08826 서울특별시 관악구 관악로 1 서울대학교 공과대학 컴퓨터공학부 행정실(301동 316호)',
         )}
       </address>
 
-      <p className="leading-4.5">
+      <p>
         Powered by{' '}
         <button
           type="button"
-          className="cursor-pointer font-semibold text-inherit hover:underline"
+          className={`cursor-pointer font-bold text-inherit ${HOVER_CLASS[mode]}`}
           onClick={() => setCserealOpen(true)}
         >
           CSEREAL
@@ -140,68 +158,42 @@ function FooterBottomLeft() {
       <Dialog
         open={cserealOpen}
         onOpenChange={setCserealOpen}
-        title="CSEREAL 팀 소개"
-        contentClassName="w-[92vw] max-w-3xl p-0"
+        title="Team CSEREAL"
       >
-        <div className="relative flex flex-col gap-5 overflow-y-auto overflow-x-hidden px-8 pb-12 pt-12 sm:px-12 sm:pb-16 sm:pt-14">
-          <h1 className="text-3xl font-semibold text-neutral-900 sm:text-4xl">
-            Team <span className="text-main-orange">CSEREAL</span>
-            <br />
-            <span className="text-sm leading-6 text-neutral-500 sm:text-base">
-              컴퓨터공학부 디자인 · 개발 팀입니다.
-            </span>
-          </h1>
-          <CserealMembers />
-        </div>
+        <p className="mb-6 type-body text-neutral-600">
+          컴퓨터공학부 홈페이지를 만든 디자인·개발 팀입니다.
+        </p>
+        {/* 이름 목록이라 태그 모양 없이 글로 잇는다(/design-system/navigation). */}
+        <dl className="divide-y divide-neutral-200 border-y border-neutral-200">
+          {CSEREAL_MEMBERS.map(({ part, members }) => (
+            <div
+              key={part}
+              className="grid grid-cols-[120px_1fr] items-baseline gap-4 py-4"
+            >
+              <dt className="type-label">{part}</dt>
+              <dd className="type-ui text-neutral-700">
+                {members.join(' · ')}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </Dialog>
-    </div>
-  );
-}
-
-function CserealMembers() {
-  return (
-    <div className="grid gap-6 sm:grid-cols-3">
-      {CSEREAL_MEMBERS.map((info) => (
-        <CserealPart part={info.part} members={info.members} key={info.part} />
-      ))}
-    </div>
-  );
-}
-
-function CserealPart({ part, members }: { part: string; members: string[] }) {
-  return (
-    <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-5 py-5">
-      <h4 className="text-sm font-semibold text-main-orange">{part}</h4>
-      <div className="mt-4 flex flex-wrap gap-2">
-        {members.map((member) => (
-          <span
-            key={member}
-            className="rounded-full border border-neutral-200 bg-white px-3 py-1 text-xs font-medium text-neutral-600"
-          >
-            {member}
-          </span>
-        ))}
-      </div>
     </div>
   );
 }
 
 function FooterBottomRight() {
   return (
-    <div className="mt-7 flex flex-wrap gap-7 sm:mt-0 sm:flex-nowrap sm:items-center">
+    <div className="mt-8 flex flex-wrap gap-8 sm:mt-0 sm:flex-nowrap sm:items-center">
       <a
         href="http://eng.snu.ac.kr/"
         aria-label="서울대 공과대학 홈페이지로 이동"
-        target="_blank"
-        rel="noopener noreferrer"
       >
         <img src={snuEngineeringUrl} alt="" width={126} height={33} />
       </a>
       <a
         href="https://www.snu.ac.kr/snunow/pr/videos"
         aria-label="서울대 홈페이지로 이동"
-        target="_blank"
-        rel="noopener noreferrer"
       >
         <img src={snuLogoWithTextUrl} alt="" width={159} height={37} />
       </a>

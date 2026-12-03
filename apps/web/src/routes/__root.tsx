@@ -14,7 +14,7 @@ import LNB from '@/components/layout/LeftNav';
 import MobileNav from '@/components/layout/MobileNav';
 import NotFound from '@/components/layout/NotFound';
 import RootErrorBoundary from '@/components/layout/RootErrorBoundary';
-import { Toaster } from '@/components/ui/sonner';
+import { TOAST_ICONS, Toaster } from '@/components/ui/sonner';
 import { useLanguage } from '@/hooks/useLanguage';
 import useIsMobile from '@/hooks/useResponsive';
 import { type Role, useStore } from '@/store';
@@ -25,6 +25,7 @@ import { getSiteOrigin, isStatsEnabled, readLangHeaders } from '@/utils/ssr';
 // 로케일 프리픽스를 부여하지 않는 최상위(비로케일) 라우트. 정적 에셋은 SSR 전에 서빙돼 여기 도달 안 함.
 const NON_LOCALE_SEGMENTS = new Set([
   'admin',
+  'design-system',
   '.internal',
   'img',
   'sitemap.xml',
@@ -126,19 +127,22 @@ function RootDocument() {
           href={`${origin}/ko${altPath}`}
         />
       </head>
-      <body className="sm:min-w-[1200px] bg-neutral-900 font-normal text-neutral-950">
+      <body className="font-normal text-neutral-950">
         <LNB />
         <MobileNav />
         <main
           className={clsx(
-            'flex min-h-full min-w-full flex-col',
+            'relative flex min-h-full min-w-full flex-col',
             paddingLeft,
             isScrollBlocked ? 'overflow-hidden h-full' : '',
           )}
         >
+          {/* 사이트의 어두운 바탕. body 에 칠하면 문서 바탕이 어두워져 스크롤 막대가 흰 본문 위에서 안 보인다(app.css).
+              문서 길이만큼 깔리도록 main 에 붙이고(고정 층은 전체 페이지 캡처에서 첫 화면만 덮는다), 메인 배경 무늬(-z-50)보다 뒤에 둔다. */}
+          <div aria-hidden className="absolute inset-0 -z-60 bg-neutral-900" />
           <Outlet />
           <Footer />
-          <Toaster />
+          <Toaster icons={TOAST_ICONS} />
         </main>
         <Scripts />
       </body>

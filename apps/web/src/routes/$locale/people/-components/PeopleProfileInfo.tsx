@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 import { Globe, Mail, MapPin, PhoneCall, Printer } from 'lucide-react';
+import { TEXT_LINK } from '@/components/ui/textLink';
 import ProfileImage from '@/routes/$locale/people/-components/PeopleProfileImage';
 
-interface PeopleProfileInfoItem {
+export interface PeopleProfileInfoItem {
   icon: string;
   label?: string | null;
   href?: string | null;
@@ -26,36 +27,34 @@ export default function PeopleProfileInfo({
   items,
 }: PeopleProfileInfoProps) {
   return (
-    <div className="relative mb-8 sm:float-right">
+    // 인물 상세의 왼쪽: 사진과 그 아래 아이콘 연락처. 비어 있는 항목은 그리지 않는다.
+    <div className="flex shrink-0 flex-col">
       <ProfileImage imageURL={imageURL} />
 
-      <div className="mt-5 flex flex-col gap-[9px] bg-white text-sm font-medium text-neutral-600">
-        {items.map((item, idx) => (
-          <ProfileInfoRow key={`${item.icon}-${idx}`} {...item} />
-        ))}
+      <div className="mt-4 flex flex-col gap-4 type-meta text-neutral-600">
+        {items
+          .filter((item) => item.label)
+          .map((item, idx) => (
+            <ProfileInfoRow key={`${item.icon}-${idx}`} {...item} />
+          ))}
       </div>
     </div>
   );
 }
 
 function ProfileInfoRow({ icon, label, href }: PeopleProfileInfoItem) {
-  const hasLabel = typeof label === 'string' && label.length > 0;
   const Icon = ICONS[icon];
 
   return (
-    <div className="flex items-center gap-[6px] break-all">
-      {Icon && <Icon className="h-5 w-5" strokeWidth={1.5} />}
+    // 주소 등은 여러 줄이 된다 — 아이콘 높이(1.2em)가 줄높이와 같아 items-start 면 첫 줄 가운데에 선다.
+    <div className="flex items-start gap-1 wrap-anywhere">
+      {Icon && <Icon className="shrink-0" />}
       {href ? (
-        <a
-          target={href.startsWith('http') ? '_blank' : undefined}
-          href={href}
-          className="text-link hover:underline"
-          rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-        >
+        <a href={href} className={TEXT_LINK}>
           {label}
         </a>
       ) : (
-        <p>{hasLabel ? label : '-'}</p>
+        <p>{label}</p>
       )}
     </div>
   );

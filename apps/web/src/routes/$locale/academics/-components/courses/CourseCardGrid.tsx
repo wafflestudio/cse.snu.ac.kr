@@ -58,7 +58,7 @@ function CourseRow({ courses, selectedOption }: CourseRowProps) {
         className="no-scrollbar overflow-x-auto overflow-y-hidden py-3"
         ref={carouselRef}
       >
-        <div className="flex gap-5">
+        <div className="flex gap-6">
           {courses.map((course) => (
             <CourseCard
               course={course}
@@ -89,15 +89,9 @@ function ArrowButton({ direction, onClick }: ArrowButtonProps) {
       onClick={onClick}
     >
       {direction === 'left' ? (
-        <ChevronLeft
-          className="h-[44px] w-[44px] text-main-orange"
-          strokeWidth={1.5}
-        />
+        <ChevronLeft className="size-11 text-main-orange" />
       ) : (
-        <ChevronRight
-          className="h-[44px] w-[44px] text-main-orange"
-          strokeWidth={1.5}
-        />
+        <ChevronRight className="size-11 text-main-orange" />
       )}
     </button>
   );

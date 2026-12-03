@@ -1,6 +1,6 @@
-import clsx from 'clsx';
-import type { ReactNode } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
+
+import Button from '@/components/ui/Button';
 
 import Text from './Text';
 
@@ -28,52 +28,26 @@ export default function TextList({ name, placeholder }: Props) {
   };
 
   return (
-    <div>
-      <div className="mb-2.5 flex gap-3">
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center gap-3">
         <Text
           key={name}
-          maxWidth="w-[25rem]"
+          size="lg"
           name={newValueName}
-          bgColor="bg-neutral-50"
           placeholder={placeholder}
         />
-        <Button onClick={handleAdd} bgColor="bg-neutral-50">
+        <Button variant="secondary" onClick={handleAdd}>
           추가
         </Button>
       </div>
       {list?.map((_, idx) => (
-        <div className="mb-2.5 flex gap-3" key={idx}>
-          <Text
-            maxWidth="w-[25rem]"
-            name={`${name}.${idx}`}
-            placeholder={placeholder}
-          />
-          <Button onClick={() => handleDelete(idx)}>삭제</Button>
+        <div className="flex items-center gap-3" key={idx}>
+          <Text size="lg" name={`${name}.${idx}`} placeholder={placeholder} />
+          <Button variant="secondary" onClick={() => handleDelete(idx)}>
+            삭제
+          </Button>
         </div>
       ))}
     </div>
-  );
-}
-
-function Button({
-  bgColor,
-  onClick,
-  children,
-}: {
-  bgColor?: string;
-  onClick?: () => void;
-  children?: ReactNode;
-}) {
-  return (
-    <button
-      className={clsx(
-        'h-8 rounded-sm border border-neutral-300 px-2.5 text-sm text-neutral-700 hover:bg-neutral-300',
-        bgColor,
-      )}
-      onClick={onClick}
-      type="button"
-    >
-      {children}
-    </button>
   );
 }

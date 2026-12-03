@@ -2,6 +2,7 @@ import { useRouter } from '@tanstack/react-router';
 import { FormProvider, useForm } from 'react-hook-form';
 import Fieldset from '@/components/form/Fieldset';
 import Form from '@/components/form/Form';
+import { FIELD_CLASS, fieldBorder } from '@/components/ui/field';
 import { toast, toastError } from '@/components/ui/sonner';
 import type { ImageModal } from '@/types/api';
 import type { EditorImage } from '@/types/form';
@@ -79,7 +80,7 @@ export default function ImageModalManagement({
         toast.success('이미지 팝업을 수정했습니다.');
       } else {
         if (!values.image || values.image.type !== 'LOCAL_IMAGE') {
-          toast.error('이미지를 등록해주세요.');
+          toast.error('이미지를 등록해 주세요.');
           return;
         }
         formData.append('mainImage', values.image.file);
@@ -106,18 +107,18 @@ export default function ImageModalManagement({
   return (
     <FormProvider {...methods}>
       <Form>
-        <Fieldset title="표시 종료일" spacing="6">
+        <Fieldset title="표시 종료일">
           <input
             type="datetime-local"
             {...methods.register('displayUntil')}
-            className="h-8 w-fit rounded-xs border border-neutral-300 bg-white px-2 text-sm outline-none"
+            className={`w-fit ${FIELD_CLASS} ${fieldBorder(false)}`}
           />
-          <span className="mt-1 text-xs text-neutral-500">
+          <span className="mt-1 type-meta text-neutral-500">
             비워두면 종료일 없이 계속 표시됩니다.
           </span>
         </Fieldset>
 
-        <Fieldset title="외부 링크" spacing="6">
+        <Fieldset title="외부 링크">
           <Form.Text
             name="externalLink"
             placeholder="https:// (입력 시 '자세히 보기' 버튼이 노출됩니다)"
@@ -132,7 +133,8 @@ export default function ImageModalManagement({
           onCancel={onCancel}
           onSubmit={onSubmit}
           onDelete={isEditing ? onDelete : undefined}
-          submitLabel={isEditing ? '저장하기' : '등록하기'}
+          deleteLabel="이미지 팝업"
+          submitLabel={isEditing ? '저장' : '등록'}
         />
       </Form>
     </FormProvider>

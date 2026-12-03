@@ -3,6 +3,7 @@ import { Fragment } from 'react';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import PageLayout from '@/components/layout/PageLayout';
 import Button from '@/components/ui/Button';
+import EmptyState from '@/components/ui/EmptyState';
 import Pagination from '@/components/ui/Pagination';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useCommunitySubNav } from '@/hooks/useSubNav';
@@ -50,7 +51,6 @@ function SeminarPage() {
   return (
     <PageLayout
       title={t('세미나')}
-      titleSize="xl"
       subNav={subNav}
       pageTitle={meta.title}
       pageDescription={meta.description}
@@ -59,11 +59,9 @@ function SeminarPage() {
         <SeminarSearchBar />
       </div>
 
-      <div className="mb-8 mt-10 flex flex-col border-b border-neutral-200">
+      <div className="mb-8 mt-12 flex flex-col border-b border-neutral-200">
         {data.results.length === 0 ? (
-          <p className="py-8 text-center text-neutral-500">
-            {t('검색 결과가 존재하지 않습니다.')}
-          </p>
+          <EmptyState>{t('검색 결과가 존재하지 않습니다.')}</EmptyState>
         ) : (
           data.results.map((post, index) => (
             <Fragment key={post.id}>
@@ -71,13 +69,13 @@ function SeminarPage() {
                 <div
                   className={`border-b-2 border-neutral-700 ${index !== 0 ? 'mt-12' : ''}`}
                 >
-                  <h3 className="pb-2.5 text-[1.25rem] font-bold">
+                  <h3 className="pb-2 type-item">
                     {new Date(post.startDate).getFullYear()}
                   </h3>
                 </div>
               )}
               <div
-                className={`border-neutral-200 py-[1.2rem] ${
+                className={`border-neutral-200 py-6 ${
                   !post.isYearLast ? 'border-t' : ''
                 }`}
               >
@@ -91,15 +89,15 @@ function SeminarPage() {
       <Pagination page={pageNum} totalPages={totalPages} />
 
       <LoginVisible allow="ROLE_STAFF">
-        <div className="mt-[40px] flex justify-end">
+        <div className="mt-12 flex justify-end">
           <span className="ml-4">
             <Button
-              variant="neutral"
+              variant="primary"
               size="md"
               as="link"
               to={localizedPath('/community/seminar/create')}
             >
-              새 게시글
+              새 게시물
             </Button>
           </span>
         </div>

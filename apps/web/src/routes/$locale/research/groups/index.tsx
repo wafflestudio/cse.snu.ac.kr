@@ -1,10 +1,13 @@
-import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
+import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import SelectionList from '@/components/feature/selection/SelectionList';
+import SelectionTitle from '@/components/feature/selection/SelectionTitle';
 import PageLayout from '@/components/layout/PageLayout';
+import PageBand from '@/components/layout/PageLayout/PageBand';
 import AlertDialog from '@/components/ui/AlertDialog';
 import Button from '@/components/ui/Button';
+import DotLinkList from '@/components/ui/DotLinkList';
 import HTMLViewer from '@/components/ui/HTMLViewer';
 import Image from '@/components/ui/Image';
 import { toast, toastError } from '@/components/ui/sonner';
@@ -65,15 +68,14 @@ function ResearchGroupsPage() {
   return (
     <PageLayout
       title={t('연구·교육 스트림')}
-      titleSize="xl"
       subNav={subNav}
-      padding="none"
+      bands
       pageTitle={meta.title}
       pageDescription={meta.description}
     >
-      <div className="page-gutter-x">
+      <PageBand>
         <LoginVisible allow="ROLE_STAFF">
-          <div className="mt-11 text-right">
+          <div className="mb-8 text-right">
             <Button
               as="link"
               to={localizedPath('/research/groups/create')}
@@ -85,72 +87,68 @@ function ResearchGroupsPage() {
           </div>
         </LoginVisible>
         <SelectionList items={items} />
-      </div>
+      </PageBand>
       {item && (
-        <div className="flex flex-col bg-neutral-100 page-gutter-x pb-9 pt-8 sm:pb-[100px] sm:pt-[50px]">
-          <LoginVisible allow="ROLE_STAFF">
-            <div className="mb-7 flex justify-end gap-3">
-              <Button
-                as="button"
-                onClick={() => setShowDeleteDialog(true)}
-                variant="secondary"
-                size="md"
-              >
-                삭제
-              </Button>
-              <Button
-                as="link"
-                to={localizedPath(`/research/groups/${item.id}/edit`)}
-                variant="secondary"
-                size="md"
-              >
-                편집
-              </Button>
+        <PageBand tone="gray">
+          <div className="flex flex-col">
+            <SelectionTitle
+              title={`${item.name} ${t('스트림')}`}
+              actions={
+                <LoginVisible allow="ROLE_STAFF">
+                  <div className="flex gap-3">
+                    <Button
+                      as="button"
+                      onClick={() => setShowDeleteDialog(true)}
+                      variant="secondary"
+                      size="md"
+                    >
+                      삭제
+                    </Button>
+                    <Button
+                      as="link"
+                      to={localizedPath(`/research/groups/${item.id}/edit`)}
+                      variant="secondary"
+                      size="md"
+                    >
+                      편집
+                    </Button>
+                  </div>
+                </LoginVisible>
+              }
+            />
+            <div className="max-w-3xl bg-white p-4 sm:p-8">
+              <HTMLViewer html={item.description} />
             </div>
-          </LoginVisible>
-          <h2 className="mb-6 ml-1 whitespace-nowrap text-base font-bold leading-loose sm:mx-0 sm:mb-[18px] sm:text-[24px]">
-            {item.name} {t('스트림')}
-          </h2>
-          <div className="max-w-[780px] bg-white p-[18px] sm:p-[40px]">
-            <HTMLViewer html={item.description} />
-          </div>
-          {item.mainImageUrl && (
-            <div className="relative mt-10 aspect-2/1 w-[80%] max-w-[720px] self-end">
-              <Image
-                src={item.mainImageUrl}
-                alt={`${item.name} 연구 스트림 사진`}
-                // w-[80%] max-w-[720px]
-                sizes="(min-width: 900px) 720px, 80vw"
-                className="h-full w-full object-cover"
+            {item.mainImageUrl && (
+              <div className="relative mt-12 aspect-2/1 w-[80%] max-w-180 self-end">
+                <Image
+                  src={item.mainImageUrl}
+                  alt={`${item.name} 연구 스트림 사진`}
+                  // w-[80%] max-w-180
+                  sizes="(min-width: 900px) 720px, 80vw"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
+            <div className="mt-12 sm:mx-0">
+              <h3 className="mb-2 whitespace-nowrap px-3 type-item">
+                {t('연구실')}
+              </h3>
+              <DotLinkList
+                items={item.labs.map((lab) => ({
+                  key: lab.id,
+                  to: localizedPath('/research/labs/'),
+                  label: lab.name,
+                }))}
               />
             </div>
-          )}
-          <div className="mt-10 sm:mx-0">
-            <h3 className="mb-1 whitespace-nowrap text-md font-bold leading-loose sm:py-1 sm:pl-2.5 sm:text-[20px]">
-              {t('연구실')}
-            </h3>
-            <ul>
-              {item.labs.map((lab) => (
-                <li key={lab.id} className="mb-0.5 w-fit whitespace-nowrap">
-                  <Link
-                    to={localizedPath(`/research/labs/`)}
-                    className="group flex h-7 items-center gap-2.5 sm:px-3"
-                  >
-                    <span className="h-2.5 w-2.5 rounded-full border border-main-orange duration-300 group-hover:bg-main-orange" />
-                    <span className="text-sm font-medium duration-300 group-hover:text-main-orange sm:text-md">
-                      {lab.name}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </div>
-        </div>
+        </PageBand>
       )}
       <AlertDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        description="이 연구 스트림을 삭제하시겠습니까?"
+        description={`‘${item?.name}’ 연구 스트림을 삭제하시겠습니까?\n되돌릴 수 없습니다.`}
         confirmText="삭제"
         onConfirm={handleDelete}
       />

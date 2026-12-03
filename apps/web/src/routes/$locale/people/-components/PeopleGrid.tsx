@@ -7,7 +7,7 @@ interface PeopleGridProps {
 
 export default function PeopleGrid({ items }: PeopleGridProps) {
   return (
-    <div className="grid max-w-[800px] gap-16 sm:grid-cols-[repeat(auto-fit,144px)]">
+    <div className="grid max-w-3xl gap-16 sm:grid-cols-[repeat(auto-fit,144px)]">
       {items.map((item) => (
         <PeopleCard key={item.id} {...item} />
       ))}
@@ -39,45 +39,43 @@ function PeopleCard({
   content,
 }: PeopleCardProps) {
   return (
-    <article className="group flex w-fit flex-row gap-5 text-md sm:w-36 sm:flex-col sm:gap-3">
+    <article className="group flex w-fit flex-row gap-6 type-ui sm:w-36 sm:flex-col sm:gap-3">
       <Link
         to={href}
-        className="relative h-48 w-36 shrink-0 cursor-pointer overflow-hidden drop-shadow-[0px_0px_4px_rgba(0,0,0,0.15)]"
+        className="relative h-48 w-36 shrink-0 cursor-pointer overflow-hidden"
         aria-label={`${name} 교수 상세 페이지로 이동`}
       >
-        {imageURL ? (
-          <Image
-            src={imageURL}
-            alt={`${name} 프로필`}
-            className="h-[192px] w-[144px] object-cover"
-            width={144}
-            sizes="144px"
-            height={192}
-            loading="lazy"
-          />
-        ) : (
-          <div className="h-[192px] w-[144px] bg-neutral-200" />
-        )}
+        {/* 사진 틀 3:4 — 사진이 없으면 같은 틀에 로고(Image 가 그린다). */}
+        <Image
+          src={imageURL}
+          alt={`${name} 프로필`}
+          className="h-48 w-36 object-cover"
+          width={144}
+          sizes="144px"
+          height={192}
+          loading="lazy"
+        />
       </Link>
-      <div className="flex flex-col items-start break-keep">
+      <div className="flex flex-col items-start">
         <Link
           to={href}
-          className={`relative flex w-full cursor-pointer flex-row flex-wrap gap-2 pb-2.5 ${
+          // 밑줄은 이름·직함 글자 폭만큼(모바일). 데스크톱은 카드 폭 144.
+          className={`relative flex w-fit cursor-pointer flex-row flex-wrap gap-2 pb-2 sm:w-full ${
             titleNewline ? 'flex-col' : ''
           }`}
         >
-          <span className="text-[18px] font-bold">{name}</span>
+          <span className="type-item">{name}</span>
           <AcademicRankText academicRank={subtitle} />
           <HoverAnimationUnderline />
         </Link>
 
-        <div className="mt-2.5 flex flex-col items-start gap-2 break-keep">
+        <div className="mt-3 flex flex-col items-start gap-2">
           {content.map(({ text, href }, idx) =>
             href ? (
               <Link
                 key={`${text}-${idx}`}
                 to={href}
-                className="hover:underline"
+                className="hover:text-main-orange-dark"
               >
                 <p>{text}</p>
               </Link>

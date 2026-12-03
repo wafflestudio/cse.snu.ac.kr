@@ -39,20 +39,19 @@ function EmeritusFacultyPage() {
   return (
     <PageLayout
       title={t('역대 교수진')}
-      titleSize="xl"
       subNav={subNav}
       pageTitle={meta.title}
       pageDescription={meta.description}
     >
       <LoginVisible allow="ROLE_STAFF">
-        <div className="mb-7 flex justify-end">
+        <div className="mb-8 flex justify-end">
           <Button
-            variant="neutral"
+            variant="primary"
             size="md"
             as="link"
             to={localizedPath('/people/faculty/create?status=INACTIVE')}
           >
-            추가하기
+            역대 교수 추가
           </Button>
         </div>
       </LoginVisible>

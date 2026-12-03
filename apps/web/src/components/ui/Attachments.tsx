@@ -9,12 +9,11 @@ interface AttachmentsProps {
 export default function Attachments({ files }: AttachmentsProps) {
   if (files.length === 0) return null;
 
-  const variantSpacing =
-    'mb-9 mt-3 py-3 pl-4 pr-20 sm:mb-11 sm:mt-5 sm:pr-[10rem]';
+  const variantSpacing = 'mb-8 mt-3 py-3 pl-4 pr-16 sm:mb-12 sm:mt-6 sm:pr-32';
 
   return (
     <div
-      className={`relative flex flex-col gap-2 self-start rounded-sm border border-neutral-200 bg-white sm:w-auto sm:max-w-fit ${variantSpacing}`}
+      className={`relative flex flex-col gap-2 self-start border border-neutral-200 bg-white sm:w-auto sm:max-w-fit ${variantSpacing}`}
     >
       {files.map((file, index) => {
         const byteStr = formatBytes(file.bytes);
@@ -23,11 +22,9 @@ export default function Attachments({ files }: AttachmentsProps) {
         return (
           <a
             key={key}
-            className="flex text-sm font-normal hover:underline"
+            className="flex type-ui hover:text-main-orange-dark"
             href={encodeURI(file.url)}
             download={file.name}
-            target="_blank"
-            rel="noopener noreferrer"
           >
             <span className="overflow-hidden text-ellipsis whitespace-nowrap">
               {file.name}

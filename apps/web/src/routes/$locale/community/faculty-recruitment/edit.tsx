@@ -59,14 +59,14 @@ function FacultyRecruitmentEditPage() {
   );
 
   return (
-    <PageLayout title="신임교수초빙 편집" titleSize="xl">
+    <PageLayout title="신임교수초빙 편집">
       <FormProvider {...methods}>
         <Form>
           <Fieldset.Title>
             <Form.Text
               name="title"
               options={{
-                required: { value: true, message: '제목을 입력해주세요.' },
+                required: { value: true, message: '제목을 입력해 주세요.' },
               }}
             />
           </Fieldset.Title>
@@ -74,7 +74,7 @@ function FacultyRecruitmentEditPage() {
             <Form.HTML
               name="description"
               options={{
-                required: { value: true, message: '내용을 입력해주세요.' },
+                required: { value: true, message: '내용을 입력해 주세요.' },
               }}
             />
           </Fieldset.HTML>

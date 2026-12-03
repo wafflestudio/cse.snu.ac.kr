@@ -43,15 +43,15 @@ function TimeSpot({
 }: TimeSpotProps) {
   return (
     <label
-      className={`group relative mb-7 mr-11 flex h-[38px] items-center ${
+      className={`group relative mb-8 mr-11 flex h-[38px] items-center ${
         isSelected ? 'cursor-default' : 'cursor-pointer'
       }`}
     >
       <div className="flex h-full w-9 flex-col items-center justify-between">
         <Circle highlight={isSelected} />
-        <span className="flex items-center text-sm tracking-[0.02em] text-main-orange relative">
+        <span className="flex items-center type-meta tracking-[0.02em] text-main-orange relative">
           {time}
-          {showDownArrow && <ArrowDown className="h-4 w-4" strokeWidth={1.5} />}
+          {showDownArrow && <ArrowDown />}
         </span>
       </div>
       <div className="absolute left-5 top-1.5 h-px w-[72px] bg-main-orange" />

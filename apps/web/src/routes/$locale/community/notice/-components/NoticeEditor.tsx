@@ -3,6 +3,7 @@ import { FormProvider, useForm, useWatch } from 'react-hook-form';
 
 import Fieldset from '@/components/form/Fieldset';
 import Form from '@/components/form/Form';
+import Button from '@/components/ui/Button';
 import { toastError } from '@/components/ui/sonner';
 import type { TagSuggestion } from '@/types/api';
 import type { EditorFile } from '@/types/form';
@@ -80,16 +81,16 @@ export default function NoticeEditor({
   return (
     <FormProvider {...formMethods}>
       <Form>
-        <Fieldset title="제목" spacing="8" titleSpacing="2" required>
+        <Fieldset title="제목" required>
           <Form.Text
             name="title"
             placeholder="제목을 입력하세요."
             options={{
-              required: { value: true, message: '제목을 입력해주세요.' },
+              required: { value: true, message: '제목을 입력해 주세요.' },
             }}
           />
         </Fieldset>
-        <Fieldset title="메인-중요 안내용 제목" spacing="8" titleSpacing="2">
+        <Fieldset title="메인-중요 안내용 제목">
           <Form.Text
             name="titleForMain"
             placeholder="미입력시 제목과 동일하게 표시됩니다."
@@ -99,26 +100,26 @@ export default function NoticeEditor({
           <Form.HTML
             name="description"
             options={{
-              required: { value: true, message: '내용을 입력해주세요.' },
+              required: { value: true, message: '내용을 입력해 주세요.' },
             }}
           />
         </Fieldset.HTML>
         <Fieldset.File>
           <Form.File name="attachments" />
         </Fieldset.File>
-        <Fieldset title="태그" spacing="8" titleSpacing="3">
+        <Fieldset title="태그">
           <div className="flex grow flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <button
-                type="button"
-                className="h-8 shrink-0 rounded-sm border border-neutral-300 px-[.62rem] text-xs hover:bg-neutral-100 disabled:cursor-not-allowed disabled:opacity-40"
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Button
+                variant="secondary"
                 onClick={suggestTags}
-                disabled={isSuggesting}
+                pending={isSuggesting}
+                pendingLabel="제안받는 중…"
               >
-                {isSuggesting ? '제안받는 중…' : '태그 제안받기'}
-              </button>
+                태그 제안받기
+              </Button>
               {suggestion && (
-                <p className="text-xs font-normal tracking-wide text-neutral-700">
+                <p className="type-meta tracking-wide text-neutral-700">
                   {suggestion.length
                     ? `제목·본문 기준 ${suggestion
                         .map((s) => `${s.tag}(${s.confidence.toFixed(2)})`)
@@ -127,14 +128,14 @@ export default function NoticeEditor({
                 </p>
               )}
             </div>
-            <div className="flex flex-wrap gap-x-6 gap-y-2.5">
+            <div className="flex flex-wrap gap-x-6 gap-y-2">
               {NOTICE_TAGS.map((tag) => (
                 <Form.Checkbox key={tag} value={tag} name="tags" />
               ))}
             </div>
           </div>
         </Fieldset>
-        <Fieldset title="게시 설정" spacing="6" titleSpacing="3">
+        <Fieldset title="게시 설정">
           <div className="flex flex-col gap-2">
             <Form.Checkbox
               label="비공개 글"
@@ -176,7 +177,7 @@ export default function NoticeEditor({
                     <Form.Date name="pinnedUntil" hideTime disablePast />
                   </div>
                 )}
-                <p className="text-xs font-normal tracking-wide text-neutral-700">
+                <p className="type-meta tracking-wide text-neutral-700">
                   * 만료일 설정 시 해당 날짜까지만 상단에 고정됩니다.
                 </p>
               </div>
@@ -211,7 +212,7 @@ export default function NoticeEditor({
                     <Form.Date name="importantUntil" hideTime disablePast />
                   </div>
                 )}
-                <p className="text-xs font-normal tracking-wide text-neutral-700">
+                <p className="type-meta tracking-wide text-neutral-700">
                   * 만료일 설정 시 해당 날짜까지만 중요 안내로 표시됩니다.
                 </p>
               </div>
@@ -221,8 +222,9 @@ export default function NoticeEditor({
         <Form.Action
           onCancel={onCancel}
           onSubmit={handleSubmit(onSubmit)}
-          submitLabel="게시하기"
+          submitLabel="게시"
           onDelete={onDelete}
+          deleteLabel={`‘${defaultValues?.title}’ 공지사항`}
         />
       </Form>
     </FormProvider>

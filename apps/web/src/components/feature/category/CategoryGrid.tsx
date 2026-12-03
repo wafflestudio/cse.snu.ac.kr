@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import clsx from 'clsx';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { useState } from 'react';
 import navbarTranslations from '@/components/layout/LeftNav/translations.json';
 import type { NavItem } from '@/constants/navigation';
@@ -8,18 +8,16 @@ import { useLanguage } from '@/hooks/useLanguage';
 
 interface CategoryGridProps {
   currentPage: NavItem | null;
-  theme: 'light' | 'dark';
 }
 
+// 카드 사이 모바일 24·데스크톱 32(/design-system/category). 펼친 하위 카드는 위 카드와 같은 간격을 두고
+// 이어진다 — 아래 여백은 띠(pb 64/128)만 준다(격자에 mb 를 더하면 띠 아래가 규칙보다 커진다).
 const ROOT_GRID_CLASS =
-  'mb-5 grid grid-cols-[repeat(2,1fr)] gap-9 sm:mb-10 sm:grid-cols-[repeat(auto-fill,300px)] sm:gap-9';
+  'grid grid-cols-[repeat(2,minmax(0,1fr))] gap-6 sm:grid-cols-[repeat(auto-fill,300px)] sm:gap-8';
 const LEAF_GRID_CLASS =
-  'grid grid-cols-[repeat(2,1fr)] gap-5 sm:mb-10 sm:grid-cols-[repeat(auto-fill,300px)] sm:gap-10';
+  'mt-6 grid grid-cols-[repeat(2,minmax(0,1fr))] gap-6 sm:mt-8 sm:grid-cols-[repeat(auto-fill,300px)] sm:gap-8';
 
-export default function CategoryGrid({
-  currentPage,
-  theme,
-}: CategoryGridProps) {
+export default function CategoryGrid({ currentPage }: CategoryGridProps) {
   const [selectedCategory, setSelectedCategory] = useState<NavItem | null>(
     null,
   );
@@ -27,7 +25,6 @@ export default function CategoryGrid({
   const { localizedPath, tUnsafe } = useLanguage(navbarTranslations);
 
   const children = currentPage?.children ?? [];
-  const isLight = theme === 'light';
 
   if (children.length === 0) return null;
 
@@ -40,26 +37,14 @@ export default function CategoryGrid({
   };
 
   return (
-    <div
-      className={clsx(
-        isLight ? 'bg-white' : 'bg-neutral-900',
-        'px-5 py-7 sm:px-25 sm:pb-45 sm:pt-20',
-      )}
-    >
+    <div className="surface-dark bg-neutral-900 px-5 pt-8 pb-16 sm:px-25 sm:pt-16 sm:pb-32">
       <div className={ROOT_GRID_CLASS}>
         {children.map((subpage) => {
-          const { bgColor, hoverColor, borderColor } = getRootItemStyles(
-            selectedCategory?.key === subpage.key,
-            isLight,
-          );
-
           return (
             <CategoryItem
               key={subpage.path ?? subpage.key}
               title={tUnsafe(subpage.key)}
-              bgColor={bgColor}
-              hoverColor={hoverColor}
-              borderColor={borderColor}
+              tone={selectedCategory?.key === subpage.key ? 'selected' : 'root'}
               hasArrow={Boolean(subpage.path)}
               onClick={() => handleItemClick(subpage)}
             />
@@ -73,8 +58,7 @@ export default function CategoryGrid({
             <CategoryItem
               key={subpage.path ?? subpage.key}
               title={tUnsafe(subpage.key)}
-              bgColor="bg-neutral-400"
-              hoverColor="bg-neutral-500"
+              tone="leaf"
               hasArrow
               onClick={() =>
                 subpage.path && navigate({ to: localizedPath(subpage.path) })
@@ -87,50 +71,22 @@ export default function CategoryGrid({
   );
 }
 
-function getRootItemStyles(isSelected: boolean, isLight: boolean) {
-  if (isSelected) {
-    return {
-      bgColor: 'bg-main-orange-dark',
-      hoverColor: 'bg-main-orange-dark',
-      borderColor: undefined,
-    };
-  }
-
-  if (isLight) {
-    return {
-      bgColor: 'bg-neutral-50',
-      hoverColor: 'bg-neutral-200',
-      borderColor: 'border-neutral-200',
-    };
-  }
-
-  return {
-    bgColor: 'bg-neutral-100',
-    hoverColor: 'bg-main-orange-dark',
-    borderColor: undefined,
-  };
-}
+// 호버는 바탕이 한 단계 진해지고 화살표가 민다. 선택(하위를 펼친 카드)은 짙은 주황 + 흰 글자 —
+// 호버와 선택이 같은 색이면 무엇을 골랐는지 구분되지 않는다(/design-system/category).
+const TONE_CLASS = {
+  root: 'bg-neutral-100 text-neutral-950 hover:bg-neutral-200',
+  selected: 'bg-main-orange-dark text-white',
+  leaf: 'bg-neutral-400 text-neutral-950 hover:bg-neutral-500',
+} as const;
 
 interface CategoryItemProps {
   title: string;
   hasArrow: boolean;
-  bgColor: string;
-  hoverColor?: string;
-  borderColor?: string;
+  tone: keyof typeof TONE_CLASS;
   onClick: () => void;
 }
 
-function CategoryItem({
-  title,
-  hasArrow,
-  bgColor,
-  hoverColor,
-  borderColor,
-  onClick,
-}: CategoryItemProps) {
-  const hoverBgColor = hoverColor
-    ? `hover:${hoverColor}`
-    : 'hover:bg-main-orange-dark';
+function CategoryItem({ title, hasArrow, tone, onClick }: CategoryItemProps) {
   const englishLabel =
     navbarTranslations[title as keyof typeof navbarTranslations] ?? '';
 
@@ -138,29 +94,42 @@ function CategoryItem({
     <button
       type="button"
       className={clsx(
-        'group flex h-[96px] cursor-pointer flex-col justify-between px-[14px] py-[13px] duration-300 sm:h-[160px] sm:px-7 sm:py-6',
-        bgColor,
-        hoverBgColor,
-        borderColor && `border ${borderColor}`,
+        'group flex h-24 cursor-pointer flex-col justify-between p-4 duration-300 sm:h-40 sm:p-6',
+        TONE_CLASS[tone],
       )}
       onClick={onClick}
+      aria-expanded={hasArrow ? undefined : tone === 'selected'}
     >
       <div>
-        <h3 className="mb-2.5 text-md font-medium text-neutral-800 sm:mb-2.5 sm:text-[20px] text-start">
-          {title}
+        <h3 className="mb-2 type-item text-start">
+          {withBreakBeforeParen(title)}
         </h3>
-        <p className="text-[11px] text-neutral-800 sm:text-base text-start">
-          {englishLabel}
-        </p>
+        <p className="type-body text-start">{englishLabel}</p>
       </div>
-      {hasArrow && (
-        <div className="text-end">
-          <ArrowRight
-            className="h-[18px] w-[18px] text-neutral-800 duration-300 group-hover:translate-x-[10px] sm:h-[32px] sm:w-[32px]"
-            strokeWidth={1.5}
-          />
-        </div>
-      )}
+      {/* 이동 카드는 →, 하위 카드를 펼치는 카드는 ⌄(펼치면 ⌃) — 둘이 한눈에 구분된다. */}
+      <div className="flex justify-end">
+        {hasArrow ? (
+          <ArrowRight className="size-5 duration-300 group-hover:translate-x-2.5 sm:size-8" />
+        ) : tone === 'selected' ? (
+          <ChevronUp className="size-5 sm:size-8" />
+        ) : (
+          <ChevronDown className="size-5 sm:size-8" />
+        )}
+      </div>
     </button>
+  );
+}
+
+// "Participants(Professors)"처럼 띄어쓰기 없는 긴 제목은 괄호 앞에서만 줄을 바꾼다 —
+// 어절 단위 줄바꿈이라 한 어절로 보고 카드 폭을 밀어낸다.
+function withBreakBeforeParen(text: string) {
+  const i = text.indexOf('(');
+  if (i <= 0) return text;
+  return (
+    <>
+      {text.slice(0, i)}
+      <wbr />
+      {text.slice(i)}
+    </>
   );
 }

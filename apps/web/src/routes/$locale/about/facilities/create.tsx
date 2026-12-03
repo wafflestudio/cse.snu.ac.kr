@@ -55,76 +55,82 @@ function FacilitiesCreate() {
   });
 
   return (
-    <PageLayout title="시설 추가" titleSize="xl" padding="default">
+    <PageLayout title="시설 추가">
       <FormProvider {...methods}>
         <Form>
-          <LanguagePicker onChange={setLanguage} selected={language} />
+          <LanguagePicker selected={language} onChange={setLanguage}>
+            <Fieldset title="시설명" required>
+              {language === 'ko' && (
+                <Form.Text
+                  name="ko.name"
+                  size="lg"
+                  options={{
+                    required: {
+                      value: true,
+                      message: '시설명을 입력해 주세요.',
+                    },
+                  }}
+                />
+              )}
+              {language === 'en' && (
+                <Form.Text
+                  name="en.name"
+                  size="lg"
+                  options={{
+                    required: {
+                      value: true,
+                      message: '시설명을 입력해 주세요.',
+                    },
+                  }}
+                />
+              )}
+            </Fieldset>
 
-          <Fieldset title="시설명" spacing="8" required>
-            {language === 'ko' && (
-              <Form.Text
-                name="ko.name"
-                maxWidth="max-w-[30rem]"
-                options={{
-                  required: { value: true, message: '시설명을 입력해주세요.' },
-                }}
-              />
-            )}
-            {language === 'en' && (
-              <Form.Text
-                name="en.name"
-                maxWidth="max-w-[30rem]"
-                options={{
-                  required: { value: true, message: '시설명을 입력해주세요.' },
-                }}
-              />
-            )}
-          </Fieldset>
+            <Fieldset title="시설 설명" required>
+              {language === 'ko' && (
+                <Form.HTML
+                  name="ko.description"
+                  options={{
+                    required: {
+                      value: true,
+                      message: '시설 설명을 입력해 주세요.',
+                    },
+                  }}
+                />
+              )}
+              {language === 'en' && (
+                <Form.HTML
+                  name="en.description"
+                  options={{
+                    required: {
+                      value: true,
+                      message: '시설 설명을 입력해 주세요.',
+                    },
+                  }}
+                />
+              )}
+            </Fieldset>
 
-          <Fieldset title="시설 설명" spacing="10" required>
-            {language === 'ko' && (
-              <Form.HTML
-                name="ko.description"
-                options={{
-                  required: {
-                    value: true,
-                    message: '시설 설명을 입력해주세요.',
-                  },
-                }}
-              />
-            )}
-            {language === 'en' && (
-              <Form.HTML
-                name="en.description"
-                options={{
-                  required: {
-                    value: true,
-                    message: '시설 설명을 입력해주세요.',
-                  },
-                }}
-              />
-            )}
-          </Fieldset>
+            <Fieldset title="시설 위치" required>
+              {language === 'ko' && (
+                <Form.TextList
+                  name="ko.locations"
+                  placeholder="예: 301동 315호"
+                />
+              )}
+              {language === 'en' && (
+                <Form.TextList
+                  name="en.locations"
+                  placeholder="예: 301동 315호"
+                />
+              )}
+            </Fieldset>
+          </LanguagePicker>
 
-          <Fieldset title="시설 위치" spacing="8" required>
-            {language === 'ko' && (
-              <Form.TextList
-                name="ko.locations"
-                placeholder="예: 301동 315호"
-              />
-            )}
-            {language === 'en' && (
-              <Form.TextList
-                name="en.locations"
-                placeholder="예: 301동 315호"
-              />
-            )}
-          </Fieldset>
-
-          <Fieldset title="시설 사진" spacing="12">
+          <Fieldset title="시설 사진">
             <label
               htmlFor="imageURL"
-              className="mb-3 whitespace-pre-wrap text-sm font-normal tracking-wide text-neutral-500"
+              className="mb-3 whitespace-pre-wrap type-meta tracking-wide text-neutral-500"
             >
               시설 대표 이미지입니다.
             </label>

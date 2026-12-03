@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import SelectionList from '@/components/feature/selection/SelectionList';
+import SelectionTitle from '@/components/feature/selection/SelectionTitle';
 import footerTranslations from '@/components/layout/Footer/translations.json';
 import PageLayout from '@/components/layout/PageLayout';
 import Button from '@/components/ui/Button';
 import HTMLViewer from '@/components/ui/HTMLViewer';
+import { TEXT_LINK } from '@/components/ui/textLink';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSelectionList } from '@/hooks/useSelectionList';
 import { useAboutSubNav } from '@/hooks/useSubNav';
@@ -53,14 +55,12 @@ function DirectionsPage() {
   return (
     <PageLayout
       title={t('찾아오는 길')}
-      titleSize="xl"
       subNav={subNav}
-      padding="noTop"
       pageTitle={meta.title}
       pageDescription={meta.description}
     >
-      <div className="mb-12 pt-7 sm:pt-11">
-        <p className="mb-8 text-md leading-[200%]">
+      <div className="mb-12">
+        <p className="mb-8 type-body">
           {t('컴퓨터공학부는 서울대학교 관악 301동(신공학관1)에 있습니다.')}
           <br />
           {t('주소')}:{' '}
@@ -70,10 +70,7 @@ function DirectionsPage() {
           <br />
           {t('전화')}:{' '}
           {
-            <Link
-              to={localizedPath('/people/staff')}
-              className="text-link hover:underline"
-            >
+            <Link to={localizedPath('/people/staff')} className={TEXT_LINK}>
               {t('학부 연락처')}
             </Link>
           }
@@ -85,24 +82,24 @@ function DirectionsPage() {
 
       {selectedDirection && (
         <div>
-          <div className="mb-7 justify-between sm:flex">
-            <h4 className="text-base font-semibold sm:text-2xl">
-              {selectedDirection[locale]?.name}
-            </h4>
-            <LoginVisible allow="ROLE_STAFF">
-              <Button
-                as="link"
-                to={localizedPath(
-                  `/about/directions/${selectedDirection.id}/edit`,
-                )}
-                variant="secondary"
-                size="md"
-              >
-                편집
-              </Button>
-            </LoginVisible>
-          </div>
-          <div className="ml-2.5">
+          <SelectionTitle
+            title={selectedDirection[locale]?.name ?? ''}
+            actions={
+              <LoginVisible allow="ROLE_STAFF">
+                <Button
+                  as="link"
+                  to={localizedPath(
+                    `/about/directions/${selectedDirection.id}/edit`,
+                  )}
+                  variant="secondary"
+                  size="md"
+                >
+                  편집
+                </Button>
+              </LoginVisible>
+            }
+          />
+          <div className="ml-3">
             {selectedDirection[locale]?.description && (
               <HTMLViewer html={selectedDirection[locale].description} />
             )}

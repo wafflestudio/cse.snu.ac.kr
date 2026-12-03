@@ -2,11 +2,11 @@ import { createFileRoute, useRouter } from '@tanstack/react-router';
 import { useState } from 'react';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import SelectionList from '@/components/feature/selection/SelectionList';
+import SelectionTitle from '@/components/feature/selection/SelectionTitle';
 import PageLayout from '@/components/layout/PageLayout';
 import AlertDialog from '@/components/ui/AlertDialog';
 import Button from '@/components/ui/Button';
 import HTMLViewer from '@/components/ui/HTMLViewer';
-import Node from '@/components/ui/Nodes';
 import { toast, toastError } from '@/components/ui/sonner';
 import { useLanguage } from '@/hooks/useLanguage';
 import { useSelectionList } from '@/hooks/useSelectionList';
@@ -15,7 +15,6 @@ import { prepareHtmlForViewer } from '@/serverFns/prepareHtmlForViewer';
 import type { ResearchCentersResponse } from '@/types/api';
 import { api } from '@/utils/api';
 import { stringParam } from '@/utils/searchSchema';
-import LinkIcon from './assets/link_icon.svg?react';
 
 const META = {
   ko: {
@@ -62,56 +61,55 @@ function ResearchCentersPage() {
   return (
     <PageLayout
       title={t('연구 센터')}
-      titleSize="xl"
       subNav={subNav}
-      padding="none"
       pageTitle={meta.title}
       pageDescription={meta.description}
     >
-      <div className="page-gutter-x">
-        <LoginVisible allow="ROLE_STAFF">
-          <div className="mt-11 text-right">
-            <Button
-              as="link"
-              to={localizedPath('/research/centers/create')}
-              variant="primary"
-              size="md"
-            >
-              연구 센터 추가
-            </Button>
-          </div>
-        </LoginVisible>
-        <SelectionList items={selectionItems} />
-      </div>
+      <LoginVisible allow="ROLE_STAFF">
+        <div className="mb-8 text-right">
+          <Button
+            as="link"
+            to={localizedPath('/research/centers/create')}
+            variant="primary"
+            size="md"
+          >
+            연구 센터 추가
+          </Button>
+        </div>
+      </LoginVisible>
+      <SelectionList items={selectionItems} />
+
       {selectedCenter && (
-        <div className="page-gutter-x pb-9 sm:pb-[100px]">
-          <LoginVisible allow="ROLE_STAFF">
-            <div className="mb-7 flex justify-end gap-3">
-              <Button
-                as="button"
-                onClick={() => setShowDeleteDialog(true)}
-                variant="secondary"
-                size="md"
-              >
-                삭제
-              </Button>
-              <Button
-                as="link"
-                to={localizedPath(
-                  `/research/centers/${selectedCenter.id}/edit`,
-                )}
-                variant="secondary"
-                size="md"
-              >
-                편집
-              </Button>
-            </div>
-          </LoginVisible>
-          <ResearchCenterTitle
-            name={selectedCenter.name}
-            link={selectedCenter.websiteURL ?? ''}
+        <div>
+          <SelectionTitle
+            title={selectedCenter.name}
+            href={selectedCenter.websiteURL || undefined}
+            actions={
+              <LoginVisible allow="ROLE_STAFF">
+                <div className="flex gap-3">
+                  <Button
+                    as="button"
+                    onClick={() => setShowDeleteDialog(true)}
+                    variant="secondary"
+                    size="md"
+                  >
+                    삭제
+                  </Button>
+                  <Button
+                    as="link"
+                    to={localizedPath(
+                      `/research/centers/${selectedCenter.id}/edit`,
+                    )}
+                    variant="secondary"
+                    size="md"
+                  >
+                    편집
+                  </Button>
+                </div>
+              </LoginVisible>
+            }
           />
-          <div className="px-2.5">
+          <div className="px-3">
             <HTMLViewer
               html={selectedCenter.description}
               image={
@@ -128,32 +126,11 @@ function ResearchCentersPage() {
       <AlertDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        description="이 연구 센터를 삭제하시겠습니까?"
+        description={`‘${selectedCenter?.name}’ 연구 센터를 삭제하시겠습니까?\n되돌릴 수 없습니다.`}
         confirmText="삭제"
         onConfirm={handleDelete}
       />
     </PageLayout>
-  );
-}
-
-function ResearchCenterTitle({ name, link }: { name: string; link: string }) {
-  return (
-    <div className="mb-5 sm:w-fit" key={name}>
-      <h4 className="px-2.5 text-base font-bold leading-loose text-neutral-800 sm:text-[24px]">
-        <a
-          href={link}
-          target="_blank"
-          className="group flex cursor-pointer items-center gap-1"
-          rel="noopener noreferrer"
-        >
-          <span className="text-base font-bold sm:text-[24px]">{name}</span>
-          <LinkIcon className="mt-0.5 fill-neutral-500 group-hover:fill-main-orange" />
-        </a>
-      </h4>
-      <div className="animate-stretch">
-        <Node variant="straight" />
-      </div>
-    </div>
   );
 }
 

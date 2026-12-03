@@ -10,7 +10,7 @@ export default function LNBDetail() {
 
   return (
     <div
-      className="no-scrollbar absolute bottom-0 left-0 top-0 z-40 w-132 overflow-y-scroll bg-[#1f2021] pl-59 pt-[9.62rem] backdrop-blur-[2px]"
+      className="no-scrollbar absolute bottom-0 left-0 top-0 z-40 w-132 overflow-y-scroll bg-neutral-850 pl-59 pt-[9.62rem] backdrop-blur-[2px]"
       role="menu"
       aria-label="서브 네비게이션"
     >
@@ -46,7 +46,7 @@ function NavTree({ item, depth = 0 }: NavTreeProps) {
         />
       )}
       {childItems.length > 0 && (
-        <div className="mb-11 ml-5">
+        <div className="mb-12 ml-6">
           {childItems.map((child, i) => (
             <NavTree key={i} item={child} depth={depth + 1} />
           ))}

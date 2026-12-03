@@ -6,7 +6,7 @@ import Form from '@/components/form/Form';
 import AlertDialog from '@/components/ui/AlertDialog';
 import Button from '@/components/ui/Button';
 import { toast, toastError } from '@/components/ui/sonner';
-import { TABLE_COLUMN_SIZE } from '@/routes/$locale/about/future-careers/-components/CareerCompanies';
+import { TEXT_LINK } from '@/components/ui/textLink';
 import type { Company } from '@/types/api';
 import { api } from '@/utils/api';
 
@@ -74,42 +74,27 @@ function CareerCompanyViewer({
 
   return (
     <>
-      <li className="grid grid-cols-[22px_auto_1fr] items-center gap-x-1 px-7 py-6 odd:bg-neutral-100 sm:flex sm:h-10 sm:gap-3 sm:p-0 sm:px-3">
-        <p
-          className={`text-sm text-neutral-400 sm:pl-2 ${TABLE_COLUMN_SIZE[0]}`}
-        >
-          {index}
-        </p>
-        <p
-          className={`text-md font-medium sm:pl-2 sm:text-sm sm:font-normal ${TABLE_COLUMN_SIZE[1]}`}
-        >
-          {name}
-        </p>
+      <li className="grid grid-cols-[22px_auto_1fr] items-center gap-x-1 px-6 py-6 odd:bg-neutral-50 sm:col-span-full sm:grid-cols-subgrid sm:gap-x-6 sm:h-11 sm:p-0 sm:px-3">
+        <p className={`type-ui text-neutral-500 sm:pl-2`}>{index}</p>
+        <p className={`type-ui sm:pl-2`}>{name}</p>
         <a
-          className={`order-last col-span-2 col-start-2 w-fit text-xs text-link hover:underline sm:order-0 sm:mt-0 sm:pl-2
-            ${url && 'mt-1'} ${TABLE_COLUMN_SIZE[2]}`}
+          className={`order-last col-span-2 col-start-2 w-fit type-meta sm:col-span-1 sm:col-start-auto ${TEXT_LINK} sm:order-0 sm:mt-0 sm:pl-2
+            ${url && 'mt-1'}`}
           href={url ?? undefined}
-          target="_blank"
-          rel="noopener noreferrer"
         >
           {url}
         </a>
-        <p className={`pl-2 text-sm text-neutral-400 ${TABLE_COLUMN_SIZE[3]}`}>
-          {year}
-        </p>
+        <p className={`pl-2 type-ui text-neutral-500`}>{year}</p>
         <LoginVisible allow="ROLE_STAFF">
-          <div
-            className={`hidden shrink-0 gap-2 sm:flex ${TABLE_COLUMN_SIZE[4]}`}
-          >
-            <Button variant="secondary" size="md" onClick={toggleEdit}>
-              편집
-            </Button>
+          <div className={`hidden shrink-0 justify-end gap-3 sm:flex`}>
             <Button
               variant="secondary"
-              size="md"
               onClick={() => setShowDeleteDialog(true)}
             >
               삭제
+            </Button>
+            <Button variant="secondary" onClick={toggleEdit}>
+              편집
             </Button>
           </div>
         </LoginVisible>
@@ -118,7 +103,7 @@ function CareerCompanyViewer({
       <AlertDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        description="삭제하시겠습니까?"
+        description={`‘${name}’ 창업 기업을 삭제하시겠습니까?\n되돌릴 수 없습니다.`}
         confirmText="삭제"
         onConfirm={handleDelete}
       />
@@ -148,47 +133,38 @@ export function CareerCompanyEditor({
       year: company?.year ?? undefined,
     },
   });
-  const { handleSubmit } = formMethods;
+  const {
+    handleSubmit,
+    formState: { isSubmitting },
+  } = formMethods;
 
   return (
     <FormProvider {...formMethods}>
-      <li className="grid grid-cols-[22px_auto_1fr] items-center gap-x-1 px-7 py-6 odd:bg-neutral-100 sm:flex sm:h-10 sm:gap-3 sm:p-0 sm:px-3">
-        <p
-          className={`text-sm text-neutral-400 sm:pl-2 ${TABLE_COLUMN_SIZE[0]}`}
-        >
-          {index}
-        </p>
-        <div
-          className={`text-md font-medium sm:text-sm sm:font-normal ${TABLE_COLUMN_SIZE[1]}`}
-        >
-          <Form.Text name="name" maxWidth="w-full" />
+      <li className="grid grid-cols-[22px_auto_1fr] items-center gap-x-1 px-6 py-6 odd:bg-neutral-50 sm:col-span-full sm:grid-cols-subgrid sm:gap-x-6 sm:h-11 sm:p-0 sm:px-3">
+        <p className={`type-ui text-neutral-500 sm:pl-2`}>{index}</p>
+        <div className={`type-ui`}>
+          <Form.Text name="name" />
         </div>
-        <div
-          className={`text-md font-medium sm:text-sm sm:font-normal ${TABLE_COLUMN_SIZE[2]}`}
-        >
-          <Form.Text name="url" maxWidth="w-full" />
+        <div className={`type-ui`}>
+          <Form.Text name="url" />
         </div>
-        <div
-          className={`text-md font-medium sm:text-sm sm:font-normal ${TABLE_COLUMN_SIZE[3]}`}
-        >
+        <div className={`type-ui`}>
           <Form.Text
             name="year"
-            maxWidth="w-full"
             type="number"
             options={{ valueAsNumber: true }}
           />
         </div>
         <LoginVisible allow="ROLE_STAFF">
-          <div
-            className={`hidden shrink-0 gap-2 sm:flex ${TABLE_COLUMN_SIZE[4]}`}
-          >
-            <Button variant="secondary" size="md" onClick={onCancel}>
+          <div className={`hidden shrink-0 justify-end gap-3 sm:flex`}>
+            <Button variant="secondary" onClick={onCancel}>
               취소
             </Button>
             <Button
-              variant="neutral"
-              size="md"
+              variant="primary"
               onClick={handleSubmit(onSubmit)}
+              pending={isSubmitting}
+              pendingLabel="저장 중…"
             >
               저장
             </Button>

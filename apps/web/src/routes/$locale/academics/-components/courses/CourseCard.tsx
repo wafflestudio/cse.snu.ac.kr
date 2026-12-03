@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { type RefObject, useEffect, useReducer, useRef } from 'react';
+import { Tag } from '@/components/ui/Tag';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { SortOption } from '@/routes/$locale/academics/-constants';
 import { GRADE } from '@/routes/$locale/academics/-constants';
@@ -108,30 +109,29 @@ function CourseCardFront({
   return (
     <div
       className={clsx(
-        'absolute p-4.5 bg-neutral-50 hover:bg-neutral-100 active:bg-neutral-50',
+        'absolute p-4 bg-neutral-50 hover:bg-neutral-100 active:bg-neutral-50',
         isFlipped
           ? 'transform-[rotateY(-180deg)]'
           : 'transform-[rotateY(0deg)]',
-        'shadow-[2px_2px_4px_0_rgba(255,255,255,0.05)_inset,-2px_-2px_6px_0_rgba(0,0,0,0.05)_inset]',
+        // 카드는 그림자 대신 선.
+        'border border-neutral-200',
         styles.face,
       )}
       ref={ref}
     >
       <div className="mb-4 flex items-center justify-between">
-        <div className="flex h-[26px] items-center whitespace-nowrap rounded-[1.875rem] border bg-white px-2.5 text-sm font-medium text-main-orange">
-          {sortedProperties[0]}
-        </div>
-        <span className="ml-2 whitespace-nowrap text-xs text-neutral-500">
+        <Tag label={sortedProperties[0]} />
+        <span className="ml-2 whitespace-nowrap type-meta text-neutral-500">
           <span className="mr-2">{sortedProperties[1]}</span>
           <span>{sortedProperties[2]}</span>
         </span>
       </div>
       <h2 className="mb-2 whitespace-nowrap text-start">
-        <span className="mr-2 text-base font-bold leading-normal">{name}</span>
-        <span className="text-xs leading-normal text-neutral-500">{code}</span>
+        <span className="mr-2 type-item">{name}</span>
+        <span className="type-meta text-neutral-500">{code}</span>
       </h2>
       <div className="flex">
-        <p className="line-clamp-2 w-0 grow text-xs leading-normal text-neutral-500 text-start">
+        <p className="line-clamp-2 w-0 grow type-meta text-neutral-500 text-start">
           {description}
         </p>
       </div>
@@ -149,21 +149,19 @@ function CourseCardBack({
   return (
     <div
       className={clsx(
-        'py-5 px-4.5 bg-neutral-200',
+        'p-4 bg-neutral-200',
         isFlipped ? 'transform-[rotateY(0deg)]' : 'transform-[rotateY(180deg)]',
-        'shadow-[2px_2px_4px_0_rgba(255,255,255,0.07)_inset,-2px_-2px_4px_0_rgba(0,0,0,0.05)_inset]',
+        'border border-neutral-200',
         styles.face,
       )}
       ref={ref}
     >
       <h2 className="mb-2 whitespace-nowrap text-start">
-        <span className="mr-2 text-base font-bold leading-normal">{name}</span>
-        <span className="text-xs leading-normal text-neutral-500">{code}</span>
+        <span className="mr-2 type-item">{name}</span>
+        <span className="type-meta text-neutral-500">{code}</span>
       </h2>
       <div className="flex">
-        <p className="w-0 grow text-xs leading-normal text-start">
-          {description}
-        </p>
+        <p className="w-0 grow type-meta text-start">{description}</p>
       </div>
     </div>
   );

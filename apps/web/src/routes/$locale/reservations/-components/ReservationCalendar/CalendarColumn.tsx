@@ -18,7 +18,8 @@ export default function CalendarColumn({
   onSelectReservation: (reservationId: number) => void;
 }) {
   return (
-    <div className="flex w-25 flex-col items-stretch">
+    // 날짜 칸은 폭을 나눠 쓴다 — 100 고정이면 데스크톱 7칸이 본문 폭(880)을 못 채워 오른쪽이 빈다.
+    <div className="flex min-w-0 flex-1 flex-col items-stretch">
       <ColumnIndex selected={selected} date={date} />
       <div className="relative">
         <ColumnBackground selected={selected} />
@@ -46,18 +47,16 @@ const ColumnIndex = ({
       className={`
         flex h-16.25 flex-col
         justify-between border-b border-r
-        border-t border-neutral-200 px-3 py-[0.62rem] 
+        border-t border-neutral-200 px-3 py-2 
         ${selected ? 'bg-neutral-200' : 'bg-neutral-100'}
         `}
     >
-      <p className="text-xs font-medium text-neutral-800">
-        {weekdayStrArr[date.day()]}
-      </p>
+      <p className="type-meta text-neutral-950">{weekdayStrArr[date.day()]}</p>
       {/* RowIndex의 시간 셀과 동일하게 <time>. 날짜 칼럼을 값으로 특정할 수 있게 dateTime을 준다
           (E2E가 "며칠 주가 그려졌는가"를 행 인덱스 숫자와 헷갈리지 않고 assert). */}
       <time
         dateTime={date.format('YYYY-MM-DD')}
-        className="text-base font-bold leading-4 text-neutral-800"
+        className="type-item text-neutral-950"
       >
         {date.date()}
       </time>
@@ -93,7 +92,7 @@ const CalendarCell = ({
   return (
     <button
       type="button"
-      className="absolute flex w-full flex-col items-center bg-[#ff6914cc]"
+      className="absolute flex w-full flex-col items-center bg-main-orange/80"
       onClick={() => onSelectReservation(reservation.id)}
       // TODO: 더 나은 방법
       ref={(ref) => {
@@ -104,9 +103,7 @@ const CalendarCell = ({
       {unitCnt !== 1 && (
         <CalendarCellTitle startTime={startTime} endTime={endTime} />
       )}
-      <p
-        className={`item-center flex text-xs font-medium ${UNIT_HEIGHT_TAILWIND}`}
-      >
+      <p className={`item-center flex type-meta ${UNIT_HEIGHT_TAILWIND}`}>
         {reservation.title}
       </p>
     </button>
@@ -124,7 +121,7 @@ const CalendarCellTitle = ({
 
   return (
     <p
-      className={`mt-[2px] flex items-center text-xs font-bold text-neutral-800 ${UNIT_HEIGHT_TAILWIND}`}
+      className={`mt-[2px] flex items-center type-meta font-bold text-neutral-950 ${UNIT_HEIGHT_TAILWIND}`}
     >
       {timeText}
     </p>

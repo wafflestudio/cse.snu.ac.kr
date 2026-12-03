@@ -49,7 +49,7 @@ export default function SlideManagement({
 
   return (
     <div>
-      <span className="mb-5 ml-6 block text-sm tracking-wide text-neutral-500">
+      <span className="mb-4 block type-meta tracking-wide text-neutral-500">
         총 {total}개의 게시물
       </span>
 
@@ -62,13 +62,10 @@ export default function SlideManagement({
 
       <Pagination page={pageNum} totalPages={totalPages} />
 
-      <div className="ml-6 mt-12 flex items-center gap-4">
-        <div className="flex items-center gap-1">
-          <SquareCheck
-            className="h-[18px] w-[18px] text-neutral-500"
-            strokeWidth={1.5}
-          />
-          <span className="text-sm tracking-wide text-neutral-500">
+      <div className="mt-12 flex items-center gap-4">
+        <div className="flex items-center gap-1 type-meta text-neutral-500">
+          <SquareCheck />
+          <span className="tracking-wide">
             {selectedKeys.size}개 게시물 선택
           </span>
         </div>
@@ -85,7 +82,7 @@ export default function SlideManagement({
       <AlertDialog
         open={showDialog}
         onOpenChange={setShowDialog}
-        description="정말 선택된 슬라이드를 모두 해제하시겠습니까?"
+        description={`선택한 슬라이드 ${selectedKeys.size}개를 해제하시겠습니까?`}
         confirmText="해제"
         onConfirm={handleBatchUnslide}
       />

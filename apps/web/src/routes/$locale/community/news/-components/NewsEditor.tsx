@@ -58,36 +58,36 @@ export default function NewsEditor({
   return (
     <FormProvider {...formMethods}>
       <Form>
-        <Fieldset title="제목" spacing="8" titleSpacing="2" required>
+        <Fieldset title="제목" required>
           <Form.Text
             name="title"
             placeholder="제목을 입력하세요."
             options={{
-              required: { value: true, message: '제목을 입력해주세요.' },
+              required: { value: true, message: '제목을 입력해 주세요.' },
             }}
           />
         </Fieldset>
-        <Fieldset title="메인-중요 안내용 제목" spacing="8" titleSpacing="2">
+        <Fieldset title="메인-중요 안내용 제목">
           <Form.Text
             name="titleForMain"
             placeholder="미입력시 제목과 동일하게 표시됩니다."
           />
         </Fieldset>
-        <Fieldset title="시기" spacing="8" titleSpacing="2" required>
+        <Fieldset title="시기" required>
           <Form.Date name="date" hideTime />
         </Fieldset>
         <Fieldset.HTML>
           <Form.HTML
             name="description"
             options={{
-              required: { value: true, message: '내용을 입력해주세요.' },
+              required: { value: true, message: '내용을 입력해 주세요.' },
             }}
           />
         </Fieldset.HTML>
-        <Fieldset title="대표 이미지" spacing="6" titleSpacing="2">
+        <Fieldset title="대표 이미지">
           <label
             htmlFor="image"
-            className="mb-3 block text-sm font-normal tracking-wide text-neutral-500"
+            className="mb-3 block type-meta tracking-wide text-neutral-500"
           >
             이미지는 글 우측 상단에 표시됩니다.
           </label>
@@ -96,14 +96,14 @@ export default function NewsEditor({
         <Fieldset.File>
           <Form.File name="attachments" />
         </Fieldset.File>
-        <Fieldset title="태그" spacing="8" titleSpacing="3">
-          <div className="flex grow flex-wrap gap-x-6 gap-y-2.5">
+        <Fieldset title="태그">
+          <div className="flex grow flex-wrap gap-x-6 gap-y-2">
             {NEWS_TAGS.map((tag) => (
               <Form.Checkbox key={tag} value={tag} name="tags" />
             ))}
           </div>
         </Fieldset>
-        <Fieldset title="게시 설정" spacing="6" titleSpacing="3">
+        <Fieldset title="게시 설정">
           <div className="flex flex-col gap-2">
             <Form.Checkbox
               label="비공개 글"
@@ -145,7 +145,7 @@ export default function NewsEditor({
                     <Form.Date name="importantUntil" hideTime disablePast />
                   </div>
                 )}
-                <p className="text-xs font-normal tracking-wide text-neutral-700">
+                <p className="type-meta tracking-wide text-neutral-700">
                   * 만료일 설정 시 해당 날짜까지만 중요 안내로 표시됩니다.
                 </p>
               </div>
@@ -157,7 +157,7 @@ export default function NewsEditor({
                 if (isSlide) setValue('isPrivate', false);
               }}
             />
-            <p className="text-xs font-normal tracking-wide text-neutral-700">
+            <p className="type-meta tracking-wide text-neutral-700">
               * '슬라이드쇼에 표시' 글은 대표이미지가 첨부되어있는지 확인
               바랍니다.
             </p>
@@ -166,8 +166,9 @@ export default function NewsEditor({
         <Form.Action
           onCancel={onCancel}
           onSubmit={handleSubmit(onSubmit)}
-          submitLabel="게시하기"
+          submitLabel="게시"
           onDelete={onDelete}
+          deleteLabel={`‘${defaultValues?.title}’ 새 소식`}
         />
       </Form>
     </FormProvider>

@@ -32,13 +32,17 @@ const translations = {
   이메일: 'Email',
   핸드폰: 'Phone',
   회: 'times',
-  불러오는중: 'Loading...',
+  '불러오는 중…': 'Loading…',
   예약상세: 'Reservation Detail',
-  삭제: 'Delete',
-  '해당 예약만 삭제': 'Delete this reservation',
-  '반복 예약 전체 삭제': 'Delete all recurring reservations',
-  '해당 예약을 삭제하시겠습니까?': 'Delete this reservation?',
-  '반복 예약을 모두 삭제하시겠습니까?': 'Delete all recurring reservations?',
+  '예약 취소': 'Cancel reservation',
+  '이 예약만 취소': 'Cancel this reservation',
+  '반복 예약 전체 취소': 'Cancel all recurring reservations',
+  '이 예약을 취소하시겠습니까?\n되돌릴 수 없습니다.':
+    'Cancel this reservation?\nThis cannot be undone.',
+  '반복 예약 전체를 취소하시겠습니까?\n되돌릴 수 없습니다.':
+    'Cancel all recurring reservations?\nThis cannot be undone.',
+  '예약을 취소했습니다.': 'Reservation canceled.',
+  '반복 예약 전체를 취소했습니다.': 'All recurring reservations canceled.',
 };
 
 export default function ReservationDetailModal({
@@ -72,7 +76,7 @@ export default function ReservationDetailModal({
 
     try {
       await deleteReservation(reservation.id);
-      toast.success('예약을 삭제했습니다.');
+      toast.success(t('예약을 취소했습니다.'));
       setShowDeleteDialog(false);
       onOpenChange(false);
       router.invalidate();
@@ -86,7 +90,7 @@ export default function ReservationDetailModal({
 
     try {
       await deleteRecurringReservation(reservation.recurrenceId);
-      toast.success('예약을 삭제했습니다.');
+      toast.success(t('반복 예약 전체를 취소했습니다.'));
       setShowDeleteRecurringDialog(false);
       onOpenChange(false);
       router.invalidate();
@@ -97,22 +101,28 @@ export default function ReservationDetailModal({
 
   return (
     <>
-      <Dialog open={open} onOpenChange={onOpenChange} title="예약 상세">
-        <div className="min-w-[320px]">
-          <div className="mb-5 flex items-center justify-between">
-            <h2 className="text-xl font-bold text-neutral-800">
-              {reservation?.title ?? t('불러오는중')}
+      <Dialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title="예약 상세"
+        hideTitle
+        size="lg"
+      >
+        <div>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="type-section text-neutral-950">
+              {reservation?.title ?? t('불러오는 중…')}
             </h2>
           </div>
 
-          <div className="mb-[2.19rem] flex flex-col gap-6">
-            <p className="text-neutral-800">
+          <div className="mb-8 flex flex-col gap-6">
+            <p className="text-neutral-950">
               {reservation
                 ? (reservation.purpose ?? t('예약 목적 미기입'))
                 : '-'}
             </p>
 
-            <div className="flex flex-col gap-[6px]">
+            <div className="flex flex-col gap-2">
               <Row
                 title={t('예약 날짜')}
                 body={
@@ -150,10 +160,8 @@ export default function ReservationDetailModal({
               body={reservation?.roomLocation ?? '-'}
             />
 
-            <div className="flex flex-col gap-[6px]">
-              <p className="text-md font-normal text-neutral-400">
-                {t('예약자 정보')}
-              </p>
+            <div className="flex flex-col gap-2">
+              <p className="type-ui text-neutral-500">{t('예약자 정보')}</p>
               <Row title={t('계정')} body={reservation?.userName ?? '-'} />
               <Row
                 title={t('이메일')}
@@ -168,20 +176,20 @@ export default function ReservationDetailModal({
           <LoginVisible
             allow={['ROLE_STAFF', 'ROLE_RESERVE', 'ROLE_LABMASTER']}
           >
-            <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-3">
               <Button
                 variant="secondary"
                 size="sm"
                 onClick={() => setShowDeleteRecurringDialog(true)}
               >
-                {t('반복 예약 전체 삭제')}
+                {t('반복 예약 전체 취소')}
               </Button>
               <Button
                 variant="secondary"
                 size="sm"
                 onClick={() => setShowDeleteDialog(true)}
               >
-                {t('해당 예약만 삭제')}
+                {t('이 예약만 취소')}
               </Button>
             </div>
           </LoginVisible>
@@ -190,15 +198,17 @@ export default function ReservationDetailModal({
       <AlertDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
-        description={t('해당 예약을 삭제하시겠습니까?')}
-        confirmText={t('삭제')}
+        description={t('이 예약을 취소하시겠습니까?\n되돌릴 수 없습니다.')}
+        confirmText={t('예약 취소')}
         onConfirm={handleDelete}
       />
       <AlertDialog
         open={showDeleteRecurringDialog}
         onOpenChange={setShowDeleteRecurringDialog}
-        description={t('반복 예약을 모두 삭제하시겠습니까?')}
-        confirmText={t('삭제')}
+        description={t(
+          '반복 예약 전체를 취소하시겠습니까?\n되돌릴 수 없습니다.',
+        )}
+        confirmText={t('예약 취소')}
         onConfirm={handleDeleteRecurring}
       />
     </>
@@ -208,8 +218,8 @@ export default function ReservationDetailModal({
 const Row = ({ title, body }: { title: string; body: string }) => {
   return (
     <div className="flex gap-3">
-      <p className="w-16.25 text-md text-neutral-500">{title}</p>
-      <p className="text-md text-neutral-800">{body}</p>
+      <p className="w-16.25 type-ui text-neutral-500">{title}</p>
+      <p className="type-ui text-neutral-950">{body}</p>
     </div>
   );
 };

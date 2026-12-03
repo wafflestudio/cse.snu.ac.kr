@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import PageLayout from '@/components/layout/PageLayout';
+import ArrowLink from '@/components/ui/ArrowLink';
 import Button from '@/components/ui/Button';
 import CornerFoldedRectangle from '@/components/ui/CornerFoldedRectangle';
 import HTMLViewer from '@/components/ui/HTMLViewer';
@@ -12,8 +13,6 @@ import type { ResearchLabDetail, ResearchLabWithLanguage } from '@/types/api';
 import { api } from '@/utils/api';
 import { stringParam } from '@/utils/searchSchema';
 import { stripHtml, truncateDescription } from '@/utils/string';
-import PentagonLong from '../assets/pentagon_long.svg?react';
-import PentagonShort from '../assets/pentagon_short.svg?react';
 
 function ResearchLabDetailPage() {
   const lab = Route.useLoaderData();
@@ -54,13 +53,12 @@ function ResearchLabDetailPage() {
   return (
     <PageLayout
       title={lab.name}
-      titleSize="lg"
       subNav={subNav}
       pageTitle={pageTitle}
       pageDescription={pageDescription}
     >
       <LoginVisible allow="ROLE_STAFF">
-        <div className="mb-9 text-right">
+        <div className="mb-8 text-right">
           <Button
             as="link"
             to={localizedPath(`/research/labs/${lab.id}/edit`)}
@@ -80,9 +78,8 @@ function ResearchLabDetailPage() {
         />
       )}
       <div className={lab.groupName ? 'mt-6' : ''}>
-        <div className="mx-2 mb-6 flex justify-end sm:hidden sm:mb-0">
-          {researchLabInfo}
-        </div>
+        {/* 모바일은 요약 카드가 본문 폭을 다 쓴다(데스크톱은 본문 오른쪽에 띄운 240). */}
+        <div className="mb-6 sm:hidden">{researchLabInfo}</div>
         <HTMLViewer
           html={lab.description}
           component={
@@ -107,20 +104,21 @@ function LabSummary({
 }) {
   return (
     <CornerFoldedRectangle
-      colorTheme="black"
+      colorTheme="summary"
       size="large"
       shadow="light"
-      margin="sm:mt-[-64px] sm:mb-11 sm:ml-11"
+      margin="sm:mt-[-64px] sm:mb-12 sm:ml-12"
+      width="w-full sm:w-fit"
     >
-      <ul className="flex h-40 w-60 flex-col gap-1 px-6 py-5">
-        <li className="flex gap-1 text-sm">
+      <ul className="flex h-40 w-full flex-col sm:w-60 gap-1 px-6 py-4">
+        <li className="flex gap-1 type-meta">
           <span className="whitespace-nowrap">
             {labels.professor}:{' '}
             {lab.professors.map((info, index) => (
               <span key={info.id}>
                 <Link
                   to={localizedPath(`/people/faculty/${info.id}`)}
-                  className="hover:text-main-orange"
+                  className="hover:text-main-orange-dark"
                 >
                   {info.name}
                 </Link>
@@ -129,11 +127,11 @@ function LabSummary({
             ))}
           </span>
         </li>
-        <li className="flex gap-1 text-sm">
+        <li className="flex gap-1 type-meta">
           <span className="whitespace-nowrap">{labels.lab}: </span>
           <span>{lab.location ?? '-'}</span>
         </li>
-        <li className="flex grow gap-1 text-sm">
+        <li className="flex grow gap-1 type-meta">
           <span className="whitespace-nowrap">
             {labels.tel}: {lab.tel ?? '-'}
           </span>
@@ -142,9 +140,7 @@ function LabSummary({
           <li>
             <a
               href={lab.websiteURL}
-              className="mt-auto w-fit text-sm underline hover:text-main-orange"
-              target="_blank"
-              rel="noopener noreferrer"
+              className="mt-auto w-fit type-meta underline hover:text-main-orange-dark"
             >
               Website
             </a>
@@ -160,6 +156,7 @@ type ProcessedLab = Omit<ResearchLabDetail, 'description'> & {
   description: import('@/utils/csp').ViewerHtml;
 };
 
+// 이 연구실이 속한 스트림으로 가는 글자 링크 — 메인 "더보기 →"와 같은 모양(/design-system/button).
 function StreamLink({
   groupName,
   localizedPath,
@@ -169,31 +166,12 @@ function StreamLink({
   localizedPath: (path: string) => string;
   label: string;
 }) {
-  const LENGTH_BOUNDARY = 10;
-  const width =
-    groupName.length < LENGTH_BOUNDARY ? 'w-[10.875rem]' : 'w-[16.4375rem]';
-  const affiliatedGroupPath = localizedPath(
-    createSelectionUrl('/research/groups', groupName),
-  );
-
   return (
-    <div className="relative w-fit">
-      <Link
-        to={affiliatedGroupPath}
-        className={`absolute ${width} peer flex h-10 items-center justify-center pr-1 text-center text-sm duration-300 hover:text-white`}
-      >
-        <span className="tracking-[-0.019em]">
-          {groupName} {label}
-        </span>
-      </Link>
-      <div className="text-white peer-hover:text-main-orange">
-        {groupName.length < LENGTH_BOUNDARY ? (
-          <PentagonShort className="duration-300" />
-        ) : (
-          <PentagonLong className="duration-300" />
-        )}
-      </div>
-    </div>
+    <ArrowLink
+      to={localizedPath(createSelectionUrl('/research/groups', groupName))}
+    >
+      {groupName} {label}
+    </ArrowLink>
   );
 }
 

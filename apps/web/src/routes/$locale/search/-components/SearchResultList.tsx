@@ -90,10 +90,10 @@ export default function SearchResultList({
   }, [status]);
 
   return (
-    <div className="flex max-w-[768px] grow flex-col">
+    <div className="flex grow flex-col">
       {/* 행 사이 간격은 안쪽에서만 준다 — 센티넬이 바깥 flex 자식이면 결과가 짧을 때
           빈 div 하나가 목록 아래에 gap을 만든다. */}
-      <div className="flex flex-col gap-7">
+      <div className="flex flex-col gap-6">
         {items.map((item) => (
           <SearchResultRow key={itemKey(item)} item={item} />
         ))}
@@ -103,15 +103,15 @@ export default function SearchResultList({
 
       {status === 'loading' && (
         <output
-          className="flex justify-center py-2 text-neutral-400"
+          className="flex justify-center py-2 text-neutral-500"
           aria-label={t('검색 결과를 불러오는 중')}
         >
-          <LoaderCircle size={20} className="animate-spin" />
+          <LoaderCircle className="size-5 animate-spin" />
         </output>
       )}
 
       {status === 'error' && (
-        <p className="py-2 text-center text-md text-neutral-500">
+        <p className="py-2 text-center type-meta text-neutral-500">
           {t('검색 결과를 더 불러오지 못했습니다.')}
         </p>
       )}

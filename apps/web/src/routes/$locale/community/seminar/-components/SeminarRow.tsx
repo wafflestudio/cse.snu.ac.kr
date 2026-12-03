@@ -1,13 +1,11 @@
 import { Link, useSearch } from '@tanstack/react-router';
 import dayjs, { type Dayjs } from 'dayjs';
+import { Calendar, MapPin, User } from 'lucide-react';
 import type { ElementType, ReactNode } from 'react';
 import 'dayjs/locale/ko';
 import Image from '@/components/ui/Image';
 import { useLanguage } from '@/hooks/useLanguage';
 import type { SeminarPreview } from '@/types/api';
-import CalendarIcon from '../assets/calendar.svg?react';
-import DistanceIcon from '../assets/distance.svg?react';
-import PersonIcon from '../assets/person.svg?react';
 
 interface SeminarRowProps {
   seminar: SeminarPreview;
@@ -25,11 +23,11 @@ export default function SeminarRow({
 
   return (
     <Link to={detailPath} className="group">
-      <article className="flex flex-col gap-4 sm:flex-row sm:gap-5">
+      <article className="flex flex-col gap-4 sm:flex-row sm:gap-4">
         <ImageCell imageURL={imageURL} />
-        <div className="flex flex-col items-start gap-1 break-all sm:gap-0">
+        <div className="flex flex-col items-start gap-1 sm:gap-0">
           <TitleCell title={title} />
-          <div className="flex flex-col gap-0.5">
+          <div className="flex flex-col gap-1">
             <HostInformationCell host={name} company={affiliation} />
             <DateAndLocationCell
               date={dayjs(startDate).locale(locale)}
@@ -61,7 +59,7 @@ function ImageCell({ imageURL }: { imageURL: string | null }) {
 
 function TitleCell({ title }: { title: string }) {
   return (
-    <h3 className="mb-1 grow font-bold group-hover:underline sm:mb-5">
+    <h3 className="mb-1 grow type-item group-hover:text-main-orange-dark sm:mb-2">
       {title}
     </h3>
   );
@@ -75,9 +73,9 @@ function HostInformationCell({
   company: string;
 }) {
   return (
-    <div className="flex flex-wrap gap-x-0.5">
+    <div className="flex flex-wrap gap-x-1">
       <IconTextWrapper>
-        <IconWrapper IconComponent={PersonIcon} />
+        <IconWrapper IconComponent={User} />
         <Text text={host} />
       </IconTextWrapper>
       <VerticalDivider />
@@ -94,14 +92,14 @@ function DateAndLocationCell({
   location: string;
 }) {
   return (
-    <div className="flex flex-wrap gap-0.5">
+    <div className="flex flex-wrap gap-1">
       <IconTextWrapper>
-        <IconWrapper IconComponent={CalendarIcon} />
+        <IconWrapper IconComponent={Calendar} />
         <Text text={date.format('YYYY/M/DD (ddd) A hh:mm')} />
       </IconTextWrapper>
       <VerticalDivider />
       <IconTextWrapper>
-        <IconWrapper IconComponent={DistanceIcon} />
+        <IconWrapper IconComponent={MapPin} />
         <Text text={location} />
       </IconTextWrapper>
     </div>
@@ -109,23 +107,24 @@ function DateAndLocationCell({
 }
 
 function IconTextWrapper({ children }: { children: ReactNode }) {
-  return <div className="flex items-start gap-0.5">{children}</div>;
+  // 글이 여러 줄이 될 수 있다 — 아이콘 높이(1.2em)가 줄높이(1.2)와 같아 items-start 면 첫 줄 가운데에 선다.
+  return (
+    <div className="flex items-start gap-1 type-meta text-neutral-500">
+      {children}
+    </div>
+  );
 }
 
 function IconWrapper({ IconComponent }: { IconComponent: ElementType }) {
-  return <IconComponent className="shrink-0 -translate-y-0.5" />;
+  return <IconComponent className="shrink-0" />;
 }
 
 function Text({ text }: { text: string }) {
-  return (
-    <span className="pt-0 text-md font-normal text-neutral-500">{text}</span>
-  );
+  return <span className="type-meta text-neutral-500">{text}</span>;
 }
 
 function VerticalDivider() {
   return (
-    <span className="w-4 text-center text-md font-normal text-neutral-500 sm:w-5">
-      |
-    </span>
+    <span className="w-4 text-center type-meta text-neutral-500 sm:w-5">|</span>
   );
 }

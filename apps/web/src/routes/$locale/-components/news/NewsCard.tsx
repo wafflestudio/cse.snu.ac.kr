@@ -11,7 +11,8 @@ export default function NewsCard({ news }: { news: MainNews }) {
   return (
     <Link
       to={localizedPath(`/community/news/${news.id}`)}
-      className={`flex h-76 shrink-0 flex-col bg-neutral-50 shadow-[0_0_31.9px_0_rgba(0,0,0,0.07)] ${CARD_WIDTH_TAILWIND}`}
+      // 회색 띠 위 흰 카드 — 그림자는 떠 있는 층에만.
+      className={`group flex h-76 shrink-0 flex-col bg-white ${CARD_WIDTH_TAILWIND}`}
     >
       <div className="relative h-25 w-full">
         <Image
@@ -24,14 +25,14 @@ export default function NewsCard({ news }: { news: MainNews }) {
         />
       </div>
 
-      <div className="px-[0.87rem] pt-[0.88rem]">
-        <h3 className="line-clamp-2 text-[0.9375rem] font-semibold text-neutral-900">
+      <div className="px-4 pt-4">
+        <h3 className="line-clamp-2 type-item text-neutral-950 group-hover:text-main-orange-dark">
           {news.title}
         </h3>
-        <time className="mt-3 block text-sm font-normal text-neutral-500">
+        <time className="mt-3 block type-meta text-neutral-500">
           {dayjs(news.createdAt).format('YYYY/M/DD')}
         </time>
-        <p className="mt-3 line-clamp-4 text-sm font-normal leading-[150%] text-neutral-500">
+        <p className="mt-3 line-clamp-4 type-meta leading-normal text-neutral-500">
           {news.description}
         </p>
       </div>

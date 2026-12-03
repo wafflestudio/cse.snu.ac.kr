@@ -32,7 +32,13 @@ export default function AddCourseModal({
     '(영문) Course Name': 'Course Name',
     '(영문) Course Description': 'Course Description',
     취소: 'Cancel',
-    추가하기: 'Add',
+    추가: 'Add',
+    '교과목명을 입력해 주세요.': 'Enter the course name.',
+    '교과목 설명을 입력해 주세요.': 'Enter the course description.',
+    '교과목 번호를 입력해 주세요.': 'Enter the course number.',
+    '영문 교과목명을 입력해 주세요.': 'Enter the English course name.',
+    '영문 교과목 설명을 입력해 주세요.':
+      'Enter the English course description.',
     '새 교과목을 추가했습니다.': 'Course added successfully.',
     '교과목을 추가하지 못했습니다.': 'Failed to add course.',
   });
@@ -66,48 +72,43 @@ export default function AddCourseModal({
   };
 
   return (
-    <Dialog
-      open
-      onOpenChange={onClose}
-      title="교과목 추가"
-      contentClassName="min-w-[500px] max-w-[768px]"
-    >
+    <Dialog open onOpenChange={onClose} title={t('교과목 추가')}>
       <FormProvider {...formMethods}>
-        <h4 className="mb-4 text-xl font-bold text-neutral-700">
-          {t('교과목 추가')}
-        </h4>
-        <div className="flex flex-col gap-4">
-          <Fieldset title={t('교과목명')} titleSpacing="1" spacing="5" required>
+        <div className="flex flex-col">
+          <Fieldset title={t('교과목명')} required>
             <Form.Text
               name="ko.name"
-              maxWidth="max-w-[480px]"
-              options={{ required: { value: true, message: t('교과목명') } }}
+              size="lg"
+              options={{
+                required: {
+                  value: true,
+                  message: t('교과목명을 입력해 주세요.'),
+                },
+              }}
             />
           </Fieldset>
-          <Fieldset
-            title={t('교과목 설명')}
-            titleSpacing="1"
-            spacing="5"
-            required
-          >
+          <Fieldset title={t('교과목 설명')} required>
             <Form.TextArea
               name="ko.description"
               placeholder={t('교과목 설명')}
-              options={{ required: { value: true, message: t('교과목 설명') } }}
+              options={{
+                required: {
+                  value: true,
+                  message: t('교과목 설명을 입력해 주세요.'),
+                },
+              }}
             />
           </Fieldset>
           <div className="flex justify-between">
-            <Fieldset
-              title={t('교과목 번호')}
-              titleSpacing="1"
-              grow={false}
-              required
-            >
+            <Fieldset title={t('교과목 번호')} grow={false} required>
               <Form.Text
                 name="code"
-                maxWidth="max-w-[140px]"
+                size="md"
                 options={{
-                  required: { value: true, message: t('교과목 번호') },
+                  required: {
+                    value: true,
+                    message: t('교과목 번호를 입력해 주세요.'),
+                  },
                 }}
               />
             </Fieldset>
@@ -118,7 +119,6 @@ export default function AddCourseModal({
                 label: value,
               }))}
               name="ko.classification"
-              width="w-[94px]"
             />
             <DropdownFieldset
               title={t('학점')}
@@ -139,49 +139,41 @@ export default function AddCourseModal({
                   : [{ value: 0, label: GRADE[0] }]
               }
               name="grade"
-              width="w-[90px]"
             />
           </div>
-          <div className="mb-10 mt-1.5 text-xs text-main-orange">
+          <div className="mb-12 type-meta text-main-orange">
             {t('* 교과목 번호는 추후 수정할 수 없습니다.')}
           </div>
-          <Fieldset
-            title={t('(영문) Course Name')}
-            titleSpacing="1"
-            spacing="5"
-            required
-          >
+          <Fieldset title={t('(영문) Course Name')} required>
             <Form.Text
               name="en.name"
-              maxWidth="max-w-[480px]"
+              size="lg"
               options={{
-                required: { value: true, message: t('(영문) Course Name') },
+                required: {
+                  value: true,
+                  message: t('영문 교과목명을 입력해 주세요.'),
+                },
               }}
             />
           </Fieldset>
-          <Fieldset
-            title={t('(영문) Course Description')}
-            titleSpacing="1"
-            spacing="5"
-            required
-          >
+          <Fieldset title={t('(영문) Course Description')} required>
             <Form.TextArea
               name="en.description"
               placeholder="course description"
               options={{
                 required: {
                   value: true,
-                  message: t('(영문) Course Description'),
+                  message: t('영문 교과목 설명을 입력해 주세요.'),
                 },
               }}
             />
           </Fieldset>
-          <div className="flex justify-end gap-2">
+          <div className="mt-2 flex justify-end gap-3">
             <Button variant="secondary" onClick={onClose}>
               {t('취소')}
             </Button>
-            <Button variant="secondary" onClick={handleSubmit(onSubmit)}>
-              {t('추가하기')}
+            <Button variant="primary" onClick={handleSubmit(onSubmit)}>
+              {t('추가')}
             </Button>
           </div>
         </div>
@@ -194,22 +186,14 @@ function DropdownFieldset({
   title,
   contents,
   name,
-  width,
 }: {
   title: string;
   contents: { value: unknown; label: string }[];
   name: string;
-  width?: string;
 }) {
   return (
-    <Fieldset title={title} titleSpacing="1" grow={false} required>
-      <Form.Dropdown
-        contents={contents}
-        name={name}
-        borderStyle="border-neutral-300"
-        width={width}
-        height="h-8"
-      />
+    <Fieldset title={title} grow={false} required>
+      <Form.Dropdown contents={contents} name={name} />
     </Fieldset>
   );
 }

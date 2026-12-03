@@ -13,8 +13,9 @@ export default function ProfileImage({
       src={imageURL}
       width={200}
       sizes="200px"
-      height={264}
-      className="object-contain drop-shadow-[0px_0px_4px_rgba(0,0,0,0.15)]"
+      height={267}
+      // 사진 틀은 200·3:4 고정 — 사진은 채워 자르고, 없으면 같은 틀에 로고.
+      className="aspect-3/4 w-50 shrink-0 object-cover"
       loading="lazy"
     />
   );
