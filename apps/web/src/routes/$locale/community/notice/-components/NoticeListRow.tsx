@@ -1,5 +1,6 @@
 import { Link, useSearch } from '@tanstack/react-router';
 import dayjs from 'dayjs';
+import type { ReactNode } from 'react';
 import { ROW_LINK, ROW_LINK_TARGET } from '@/components/ui/rowLink';
 import 'dayjs/locale/ko';
 import { Lock, Paperclip, Pin } from 'lucide-react';
@@ -58,6 +59,7 @@ export default function NoticeListRow({
         id={post.id}
         isPinned={post.isPinned}
         pageNum={search.pageNum ? String(search.pageNum) : null}
+        keyword={search.keyword}
         isEditMode={isEditMode}
       />
 
@@ -83,6 +85,7 @@ interface TitleCellProps {
   id: number;
   isPinned: boolean;
   pageNum: string | null;
+  keyword?: string;
   isEditMode: boolean;
 }
 
@@ -92,6 +95,7 @@ function TitleCell({
   id,
   isPinned,
   pageNum,
+  keyword,
   isEditMode,
 }: TitleCellProps) {
   const { localizedPath } = useLanguage({});
@@ -111,9 +115,29 @@ function TitleCell({
           isPinned && 'font-bold text-main-orange sm:text-neutral-950'
         } overflow-hidden text-ellipsis type-item tracking-wide group-hover:text-main-orange-dark sm:type-ui sm:whitespace-nowrap`}
       >
-        {title}
+        {highlight(title, keyword)}
       </span>
       {hasAttachment && <Paperclip className="shrink-0 text-neutral-500" />}
     </Wrapper>
+  );
+}
+
+/**
+ * 검색어 낱말을 제목에서 굵게. 공지 검색은 제목으로만 찾으니 걸린 이유가 제목에 있다.
+ * 검색은 형태소로 하므로 글자 그대로 없으면(활용형 등) 굵게 할 곳이 없을 수 있다. 그때는 그대로 둔다.
+ */
+function highlight(title: string, keyword?: string): ReactNode {
+  const words = keyword?.trim().split(/\s+/).filter(Boolean) ?? [];
+  if (words.length === 0) return title;
+  const escaped = words.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const parts = title.split(new RegExp(`(${escaped.join('|')})`, 'gi'));
+  return parts.map((part, i) =>
+    i % 2 === 1 ? (
+      <strong key={i} className="font-bold">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
   );
 }

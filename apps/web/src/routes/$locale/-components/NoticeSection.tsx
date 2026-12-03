@@ -19,6 +19,13 @@ const NOTICE_TAGS = [
   { value: 'graduate', label: '대학원' },
 ] as const satisfies readonly { value: keyof AllMainNotice; label: string }[];
 
+// 채용 공지는 공지사항이 아니라 채용정보 페이지(/community/jobs)에 모은다. 그래서 '전체'에 안 들어가고,
+// 같은 줄에 두되 세로선 뒤에 따로 둬 공지 분류가 아님을 보인다.
+const RECRUIT_TAG = { value: 'recruit', label: '채용정보' } as const satisfies {
+  value: keyof AllMainNotice;
+  label: string;
+};
+
 export default function NoticeSection({
   allMainNotice,
 }: {
@@ -27,6 +34,9 @@ export default function NoticeSection({
   const [tag, setTag] = useState<keyof AllMainNotice>('all');
   const isMobile = useIsMobile();
   const { t, localizedPath, locale } = useLanguage();
+  const morePath = localizedPath(
+    tag === RECRUIT_TAG.value ? '/community/jobs' : '/community/notice',
+  );
 
   return (
     <div className="relative mt-16 bg-neutral-850 sm:mx-32 sm:mt-16 sm:h-112">
@@ -41,21 +51,29 @@ export default function NoticeSection({
       <div className="flex flex-col px-6 pb-6 pt-12 sm:absolute sm:bottom-12 sm:right-12 sm:w-132 sm:p-0">
         <h3 className="type-headline text-white">{t('공지사항')}</h3>
         <div className="mt-6 flex items-center justify-between sm:mt-8">
-          <PillGroup
-            ariaLabel={t('공지사항')}
-            tone="dark"
-            options={NOTICE_TAGS.map(({ value, label }) => ({
-              value,
-              label: t(label),
-            }))}
-            value={tag}
-            onChange={setTag}
-          />
-          {!isMobile && (
-            <ArrowLink to={localizedPath('/community/notice')}>
-              {t('더보기')}
-            </ArrowLink>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <PillGroup
+              ariaLabel={t('공지사항')}
+              tone="dark"
+              options={NOTICE_TAGS.map(({ value, label }) => ({
+                value,
+                label: t(label),
+              }))}
+              value={tag}
+              onChange={setTag}
+            />
+            <span aria-hidden className="h-5 w-px bg-neutral-600" />
+            <PillGroup
+              ariaLabel={t(RECRUIT_TAG.label)}
+              tone="dark"
+              options={[
+                { value: RECRUIT_TAG.value, label: t(RECRUIT_TAG.label) },
+              ]}
+              value={tag}
+              onChange={setTag}
+            />
+          </div>
+          {!isMobile && <ArrowLink to={morePath}>{t('더보기')}</ArrowLink>}
         </div>
 
         <div className="mt-6 flex flex-col gap-4">
@@ -78,9 +96,7 @@ export default function NoticeSection({
         </div>
         {isMobile && (
           <div className="ml-auto mt-6">
-            <ArrowLink to={localizedPath('/community/notice')}>
-              {t('더보기')}
-            </ArrowLink>
+            <ArrowLink to={morePath}>{t('더보기')}</ArrowLink>
           </div>
         )}
       </div>

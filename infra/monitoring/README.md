@@ -16,12 +16,13 @@ docker compose -f monitoring/compose.yml up -d
 
 ## 보기
 
-두 포트 모두 **loopback 에만** 바인딩돼 있다. 호스트에 방화벽이 없어서(ufw 미설치,
-iptables INPUT ACCEPT) 게시 포트가 곧 공개 포트이기 때문이다. SSH 터널로 본다.
+**Grafana 는 https://cse.snu.ac.kr/grafana/ 로 밖에 연다(의도한 것).** 포트는 도커 게이트웨이(`172.17.0.1:3001`)에만
+게시하고 Caddy 가 `/grafana*` 를 그리로 넘긴다(`caddy/Caddyfile`). 로그인이 필요하다(admin / `GRAFANA_ADMIN_PASSWORD`).
+**Prometheus 는 loopback(`127.0.0.1:9090`)에만** 있다. 호스트에 방화벽이 없어서(ufw 미설치, iptables INPUT ACCEPT)
+게시 포트가 곧 공개 포트이기 때문이다. Prometheus 는 SSH 터널로 본다.
 
 ```bash
-ssh -p 9122 -L 3001:localhost:3001 -L 9090:localhost:9090 waffle@<prod-host>
-# Grafana     http://localhost:3001   (admin / GRAFANA_ADMIN_PASSWORD)
+ssh -p 9122 -L 9090:localhost:9090 waffle@<prod-host>
 # Prometheus  http://localhost:9090
 ```
 
@@ -80,7 +81,7 @@ Slack appender 를 걷어내면서 이 시스템에 알림 수단이 없어졌�
 
 ### 메일 발송 설정
 
-수신처는 `yeolyi1310@gmail.com` 이다. **SMTP 자격증명이 없으면 Grafana 는 조용히 메일을
+수신처는 팀 공용 메일함 `csereal.waffle@gmail.com` 이다. **SMTP 자격증명이 없으면 Grafana 는 조용히 메일을
 안 보낸다**(로그에만 남는다). 호스트 `monitoring/.env` 에 넣는다:
 
 ```
@@ -92,6 +93,21 @@ GF_SMTP_FROM_ADDRESS=<보내는 계정>
 ```
 
 Gmail 은 일반 비밀번호가 아니라 **앱 비밀번호**가 필요하다(2단계 인증 켠 뒤 발급).
+
+## 요청 급증 경보
+
+보안점검 ②-8. `rules.yml` 의 `request-surge`: 백엔드 요청 수(`http_server_requests_seconds_count`, actuator 제외)가
+**지난주 같은 시각의 5배를 넘고 초당 10건을 넘은 채 10분** 가면 울린다. 고정값보다 지난주 대비가 덜 시끄럽다(학기 시작·발표 날의
+정상 급증은 매주 같은 때 반복되지 않는다). 기준은 2026-11 중순 14일 값(중앙값 0.8rps, 99% 2.7rps, 10rps 넘은 5분 구간 4번)으로
+잡았다. 울리면 접근 로그에서 많이 부른 IP·경로를 본다:
+
+```bash
+docker exec csereal_caddy sh -c 'tail -n 200000 /data/logs/access.log' | jq -r .request.remote_ip | sort | uniq -c | sort -rn | head
+docker exec csereal_caddy sh -c 'tail -n 200000 /data/logs/access.log' | jq -r .request.uri | cut -d'?' -f1 | sort | uniq -c | sort -rn | head
+```
+
+
+요청 수 제한(IP 별 429)은 하지 않는다 — Caddy 공식 이미지엔 없어 플러그인 빌드가 필요하고, 실제 공격 흔적이 없다(2026-11-27).
 
 ## 페이지 조회 통계 (GoatCounter)
 

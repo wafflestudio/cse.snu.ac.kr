@@ -1,7 +1,7 @@
 services:
   caddy:
     container_name: csereal_caddy
-    image: caddy:2.7.4-alpine
+    image: caddy:2.11.7-alpine
     ports:
       - 80:80
       - 443:443
@@ -17,4 +17,9 @@ services:
       PRIVATE_KEY: ${PRIVATE_KEY}
     extra_hosts:
       - host.docker.internal:host-gateway
+    logging:
+      driver: json-file
+      options:
+        max-size: "100m"
+        max-file: "3"
     restart: always
