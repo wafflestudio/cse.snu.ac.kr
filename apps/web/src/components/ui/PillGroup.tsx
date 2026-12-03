@@ -5,6 +5,7 @@ import { useId } from 'react';
 // 네이티브 radiogroup(fieldset+radio)이라 화살표 키 이동을 브라우저가 준다.
 //   light: 고른 것 neutral-700 채움(입력 값이라 회색)
 //   dark : 어두운 메인 공지 패널 전용 — 주황(메인 그래픽과 한 몸)
+// 좁은 화면 간격·여백은 메인 공지 탭(알약 다섯 + 세로선)이 390px 에서 한 줄에 들도록 줄인 값.
 interface PillGroupProps<T extends string> {
   options: readonly { value: T; label: string }[];
   value: T;
@@ -14,7 +15,7 @@ interface PillGroupProps<T extends string> {
 }
 
 const PILL =
-  'inline-flex h-7.5 cursor-pointer select-none items-center whitespace-nowrap rounded-full border px-3 type-label transition duration-200 focus-proxy';
+  'inline-flex h-7.5 cursor-pointer select-none items-center whitespace-nowrap rounded-full border px-2.5 type-label sm:px-3 transition duration-200 focus-proxy';
 
 const TONE = {
   light: (selected: boolean) =>
@@ -39,7 +40,10 @@ export default function PillGroup<T extends string>({
 }: PillGroupProps<T>) {
   const name = useId();
   return (
-    <fieldset aria-label={ariaLabel} className="flex flex-wrap gap-3">
+    <fieldset
+      aria-label={ariaLabel}
+      className="flex flex-wrap gap-x-1.5 gap-y-3 sm:gap-3"
+    >
       {options.map((option) => (
         <label
           key={option.value}

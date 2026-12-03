@@ -51,7 +51,7 @@ export default function NoticeSection({
       <div className="flex flex-col px-6 pb-6 pt-12 sm:absolute sm:bottom-12 sm:right-12 sm:w-132 sm:p-0">
         <h3 className="type-headline text-white">{t('공지사항')}</h3>
         <div className="mt-6 flex items-center justify-between sm:mt-8">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-3 sm:gap-3">
             <PillGroup
               ariaLabel={t('공지사항')}
               tone="dark"
