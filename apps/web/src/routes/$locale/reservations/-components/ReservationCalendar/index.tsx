@@ -22,7 +22,7 @@ export default function ReservationCalendar({
   const title = selectedDate.format('YYYY MM월');
 
   return (
-    <div className="max-w-fit">
+    <div>
       <h3 className="mb-4 type-section text-neutral-950">{title}</h3>
       <ReserveTermBanner reserveTerms={reserveTerms} roomId={roomId} />
       <CalendarToolbar roomId={roomId} />
