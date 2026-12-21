@@ -186,6 +186,31 @@ groups:
                           - evaluator: { type: gt, params: [90000] }
                       refId: C
 
+          # 업로드 파일(restic) 백업도 같은 하트비트. DB 와 달리 사본이 이것 하나뿐이다.
+          - uid: uploads-backup-stale
+            title: 업로드 파일 백업이 25시간 넘게 성공하지 않았다
+            condition: C
+            for: 10m
+            annotations:
+                summary: "docker logs csereal_ops 에서 uploads-backup 오류를 볼 것. 받는 쪽은 infra/ops/README.md 업로드 파일 백업."
+            labels: { severity: warning }
+            data:
+                - refId: A
+                  relativeTimeRange: { from: 300, to: 0 }
+                  datasourceUid: prometheus
+                  model:
+                      expr: time() - csereal_uploads_backup_last_success_timestamp_seconds
+                      instant: true
+                      refId: A
+                - refId: C
+                  datasourceUid: __expr__
+                  model:
+                      type: threshold
+                      expression: A
+                      conditions:
+                          - evaluator: { type: gt, params: [90000] }
+                      refId: C
+
           # 인증서 만료로 사이트가 두 번 내려갔다(2025-07, 2026-08). 갱신은 행정실이 신청해야 해서
           # 며칠 전 알림으로는 늦는다. 값은 ops 컨테이너가 하루 한 번 443 에서 읽어 남긴다.
           - uid: tls-expiring

@@ -19,6 +19,10 @@ services:
             # 오프사이트 복사 대상. staging 호스트(staging.env 의 SSH_HOST)와 같은 기계의 전용 계정이다.
             # 받는 경로·보관 기간은 받는 쪽 backup-receive.sh 가 정한다(ops/README.md).
             OFFSITE_HOST: csebackup@168.107.16.249
+            # 업로드 파일 백업(restic). 같은 계정의 다른 키로 들어가 uploads-receive.sh 가 받는다.
+            UPLOADS_HOST: csebackup@168.107.16.249
+            UPLOADS_DIRS: /uploads/files /uploads/cse-files
+            RESTIC_CACHE_DIR: /restic-cache
         volumes:
             # DB 컨테이너 안 mysqldump 를 부르기 위해. ⚠️ 소켓은 root 권한과 등가다.
             - /var/run/docker.sock:/var/run/docker.sock
@@ -30,6 +34,14 @@ services:
             - ../secrets/backup_offsite:/secrets/backup_offsite:ro
             # 오프사이트 복사본을 암호화할 age 공개키. 개인키는 서버에 두지 않는다(ops/README.md).
             - ../secrets/backup_age.pub:/secrets/backup_age.pub:ro
+            # 업로드 파일 백업. 원본은 읽기 전용으로만 본다. 경로는 앱 compose(~/app)의 ./files·./cse-files.
+            - ../app/files:/uploads/files:ro
+            - ../app/cse-files:/uploads/cse-files:ro
+            - ../secrets/backup_uploads:/secrets/backup_uploads:ro
+            # restic 저장소 비밀번호. 사본은 서버 밖(비밀번호 관리자)에도 둔다 — 잃으면 백업을 못 푼다.
+            - ../secrets/uploads_restic.pass:/secrets/uploads_restic.pass:ro
+            # restic 색인 캐시. 없으면 매번 받는 쪽에서 색인을 다시 읽는다.
+            - ops-restic-cache:/restic-cache
         restart: unless-stopped
         logging:
             driver: json-file
@@ -39,3 +51,4 @@ services:
 
 volumes:
     ops-metrics:
+    ops-restic-cache:
