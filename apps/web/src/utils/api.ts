@@ -9,8 +9,14 @@ export const api = ky.create({
   hooks: {
     beforeError: [
       ({ error }) => {
-        if (error instanceof HTTPError && error.response.status === 404) {
-          throw notFound();
+        if (!(error instanceof HTTPError)) return error;
+        if (error.response.status === 404) throw notFound();
+        // 화면을 그리는 조회(GET)에서 주소가 틀렸거나(SYS-04: 숫자 자리에 `file-0.png`·`7.md`) 비공개 글(SYS-11)이면
+        // 404 로 답한다. HTTPError 는 SSR 에서 직렬화되지 않아 그대로 던지면 사용자에게 500 이 간다.
+        if (error.request.method === 'GET') {
+          const code = (error.data as { code?: string } | undefined)?.code;
+          if (code === 'SYS-04') throw notFound();
+          if (code === 'SYS-11') throw notFound({ data: { code } });
         }
         return error;
       },

@@ -61,7 +61,12 @@ export const Route = createRootRoute({
     if (pathname === '/login/success') {
       throw redirect({ href: `/${lang}` });
     }
-    const base = pathname === '/' ? '' : pathname;
+    // 옛 주소(`/lab/시각-및-학습-연구실`)처럼 경로에 한글·공백이 있으면 그대로 Location 헤더에 넣을 수 없어
+    // 리다이렉트가 500 이 된다. ASCII 밖 글자만 퍼센트 인코딩한다(이미 인코딩된 %XX 는 그대로 둔다).
+    const base = (pathname === '/' ? '' : pathname).replace(
+      /[^\x21-\x7e]/gu,
+      (c) => encodeURIComponent(c),
+    );
     throw redirect({ href: `/${lang}${base}${search}` });
   },
   // my-role: 세션 역할(전 라우트 공통). 세션 내 안정적이라 staleTime으로 네비게이션마다 재요청 방지.

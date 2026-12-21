@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import PageLayout from '@/components/layout/PageLayout';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -74,14 +74,14 @@ export const Route = createFileRoute(
   loaderDeps: ({ search }) => search,
   loader: async ({ params, deps }) => {
     const roomId = roomNameToId[params.roomName];
-    if (roomId === undefined) throw new Error('Invalid room');
+    if (roomId === undefined) throw notFound();
 
     const selectedDateParam = deps.selectedDate;
     const selectedDate = selectedDateParam
       ? parseDateParam(selectedDateParam)
       : kstDayjs();
 
-    if (!selectedDate.isValid()) throw new Error('Invalid date');
+    if (!selectedDate.isValid()) throw notFound();
 
     const isSeminarRoom = params.roomType === 'seminar-room';
 

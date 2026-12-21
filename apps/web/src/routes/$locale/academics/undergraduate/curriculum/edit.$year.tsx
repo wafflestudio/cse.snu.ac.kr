@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router';
 import PageLayout from '@/components/layout/PageLayout';
 import { toast, toastError } from '@/components/ui/sonner';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -76,9 +76,7 @@ export const Route = createFileRoute(
     const selected = data.find((item) => item.year === yearNum);
 
     if (!selected) {
-      throw new Response('해당 연도 내용이 존재하지 않습니다.', {
-        status: 404,
-      });
+      throw notFound();
     }
 
     return selected;
