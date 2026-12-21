@@ -13,9 +13,10 @@ docker exec csereal_ops /opt/ops/<스크립트>.sh   # 한 번 손으로 돌려 
 |---|---|---|---|
 | `db-backup.sh` | 00:00 | DB 덤프 → `~/database/backup`, 30일 | `csereal_db_backup_*` |
 | `backup-offsite.sh` | 00:30 | 덤프를 staging 호스트로 복사 | `csereal_backup_offsite_*` |
+| `uploads-backup.sh` | 01:00 | 업로드 파일(`~/app/files`·`~/app/cse-files`)을 restic 으로 staging 호스트에 | `csereal_uploads_backup_*` |
 | `tls-expiry.sh` | 09:00 | 443 인증서 만료 시각 | `csereal_tls_not_after_*` |
 
-`backup-receive.sh` 는 ops 컨테이너가 아니라 **받는 쪽 호스트**에 설치하는 스크립트다(아래).
+`backup-receive.sh`·`uploads-receive.sh` 는 ops 컨테이너가 아니라 **받는 쪽 호스트**에 설치하는 스크립트다(아래).
 
 ## 오프사이트 백업
 
@@ -131,25 +132,67 @@ docker exec csereal_ops /opt/ops/backup-offsite.sh
 더 조이려면 `from="<prod 가 나가는 IP>"` 를 `restrict` 앞에 붙인다. 학내망이 NAT 일 수 있으니
 staging `/var/log/auth.log` 의 `Accepted publickey for csebackup from …` 에서 실제 IP 를 본 뒤에 넣는다.
 
-## 업로드 파일 백업 (미정 — 선택지만)
+## 업로드 파일 백업
 
-보안점검 ⑥-1 에 "업로드 파일 백업 적용 예정"으로 적었다. DB 덤프에는 파일 이름만 있고 내용(`~/app/files`·`~/app/cse-files`,
-약 24GB)은 어디에도 사본이 없다. **저장 공간이 정해지지 않아 구현하지 않았다.** 정할 것은 셋: 어디에, 어떤 방식으로, 누가 내나.
+DB 덤프에는 파일 이름만 있고 내용(`~/app/files`·`~/app/cse-files`, 2026-12 정리 뒤 약 14GB)은 따로 사본이 필요하다
+(보안점검 ⑥-1 "업로드 파일 백업 적용 예정"). 2026-12 에 **staging 호스트 + restic** 으로 정했다.
 
-업로드는 사실상 추가만 된다(늘 새 이름, 덮어쓰지 않음). 그래서 어떤 증분 방식이든 첫 24GB 뒤로는 하루 몇 MB 다.
+```
+prod  ~/app/files·~/app/cse-files (읽기 전용 마운트)
+        │ csereal_ops: uploads-backup.sh  (restic, 비밀번호 /secrets/uploads_restic.pass)
+        │   restic -o rclone.program=uploads-ssh.sh → ssh(전용 키 /secrets/backup_uploads)
+        └──> staging 168.107.16.249  csebackup 계정      authorized_keys: restrict,command=…
+               └─ /usr/local/bin/csereal-uploads-receive (= uploads-receive.sh)
+                    └─ rclone serve restic --stdio --append-only ~csebackup/uploads-from-prod
+```
 
-| 어디에 | 비용(24GB, 대략 — 가입 전 확인) | 장점 | 약점 |
-|---|---|---|---|
-| staging VM(DB 사본과 같은 곳) | 디스크 증설분만 | 이미 키·계정이 있다 | 디스크 여유 확인 필요, staging 앱과 같은 기계 |
-| 객체 저장소(Backblaze B2·Cloudflare R2·AWS S3) | 월 1천 원 안팎(B2 ~$0.15, R2 ~$0.36, S3 서울 ~$0.6) | 다른 회사·다른 장애 영역, 용량 걱정 없음 | 결제 수단(학부·와플)과 계정 관리 주체 필요 |
-| 학내 저장소(학부 NAS, 정보화본부 백업) | 무료일 수 있음 | 학교 정책에 맞기 쉽다 | 신청 절차, 같은 학내망(재해 분리 약함) |
+- **restic**: 내용 단위로 나눠 중복을 없애고 암호화해 올린다. 업로드는 늘 새 이름으로 추가만 되니 첫 백업 뒤로는 하루 몇 MB 다.
+  매일 스냅샷이 남아 그날 상태로 되돌릴 수 있다.
+- **받는 쪽엔 암호문만.** 저장소 비밀번호는 prod 와 비밀번호 관리자에만 있다. DB 사본의 age 와 달리 restic 은 대칭키라
+  prod 가 털리면 사본도 읽히지만, 그때는 원본이 이미 털린 것이다.
+- **지우지 못한다.** 키가 `command=` 로 rclone 의 restic 서버(`--append-only`)에만 묶여 있어, 이 키로는 셸도 못 얻고
+  스냅샷·데이터를 지우거나 덮어쓰지 못한다(잠금 파일만 지울 수 있다). DB 사본과 키를 나눈 것도 명령이 달라서다.
+- **정리(forget·prune)는 하지 않는다.** 저장소가 거의 늘지 않고, 받는 쪽에서 정리하려면 거기 비밀번호를 둬야 한다.
+  디스크가 차면 사람이 비밀번호를 들고 받는 쪽에서 `restic forget --prune` 한다.
+- 약점은 DB 사본과 같다: staging 앱과 같은 기계·디스크다. 디스크는 `csereal_uploads_backup_repo_bytes` 로 본다.
 
-방식은 **restic** 을 권한다.
+rest-server 를 띄우지 않은 이유: 포트를 하나 더 열고 데몬을 관리해야 한다. ssh 강제 명령 + `rclone serve restic --stdio` 는
+지금 DB 사본과 같은 계정·같은 방식으로 append-only 를 얻는다.
 
-- 내용 단위 중복 제거라 매일 돌려도 새 파일만 올라간다. 스냅샷마다 그날 상태로 되돌릴 수 있다(`forget --keep-daily 7 --keep-weekly 4 --keep-monthly 12` 같은 보관).
-- 저장소 자체가 암호화된다 — 위 DB 사본과 같은 "받는 쪽엔 암호문만" 원칙이 따로 손대지 않아도 선다. 비밀번호는 age 개인키처럼 서버 밖에 보관.
-- sftp(staging)·S3 호환(B2·R2) 둘 다 된다. staging 에 둔다면 받는 쪽에 `rest-server --append-only` 를 띄워
-  prod 가 털려도 스냅샷을 못 지우게 한다(지금 DB 사본의 "덮어쓰기·삭제 금지"와 같은 목적). 객체 저장소면 쓰기 전용 키 + 버킷 버전 관리/객체 잠금.
-- ops 컨테이너에 `restic` 을 넣고 cron 한 줄, 하트비트 지표는 지금 스크립트들과 같은 방식.
+### 처음 설치 (사람이, 한 번)
 
-쓰지 않을 것: `rsync --link-dest`(받는 쪽에 평문, 지금의 command= 제한과 안 맞는다), `rclone sync`(삭제·변조가 그대로 복제된다 — 백업이 아니라 거울).
+순서대로. 받는 쪽을 먼저 만들어야 그 사이 경보가 울리지 않는다.
+
+```bash
+# 1) staging (ssh ubuntu@168.107.16.249)
+sudo apt-get install -y rclone
+sudo install -o root -g root -m 755 ~/build/cse.snu.ac.kr/infra/ops/uploads-receive.sh /usr/local/bin/csereal-uploads-receive
+
+# 2) prod: 전용 키와 저장소 비밀번호
+ssh-keygen -t ed25519 -N '' -C csereal-uploads -f ~/secrets/backup_uploads
+openssl rand -base64 32 > ~/secrets/uploads_restic.pass && chmod 600 ~/secrets/uploads_restic.pass
+#    비밀번호를 비밀번호 관리자에 옮겨 둔다. 잃으면 백업 전부를 못 푼다.
+
+# 3) staging: 2) 의 공개키(cat ~/secrets/backup_uploads.pub)를 csebackup 에 한 줄 더한다
+echo 'restrict,command="/usr/local/bin/csereal-uploads-receive" ssh-ed25519 AAAA…(prod 공개키) csereal-uploads' |
+    sudo tee -a ~csebackup/.ssh/authorized_keys >/dev/null
+
+# 4) prod: ops 를 다시 빌드하고 저장소를 만든 뒤 첫 백업(14GB, 수십 분)
+docker compose -f compose.ops.yml up -d --build
+docker exec csereal_ops sh -c 'RESTIC_PASSWORD_FILE=/secrets/uploads_restic.pass restic -o rclone.program=/opt/ops/uploads-ssh.sh -r rclone:uploads init'
+docker exec csereal_ops /opt/ops/uploads-backup.sh
+```
+
+저장소는 스크립트가 만들지 않는다. 비밀번호가 어긋났을 때 새 저장소를 조용히 만들어 버리지 않게.
+
+### 복구
+
+```bash
+# prod 의 ops 컨테이너에서(살아 있으면). 특정 파일만:
+docker exec csereal_ops sh -c 'export RESTIC_PASSWORD_FILE=/secrets/uploads_restic.pass;
+  restic -o rclone.program=/opt/ops/uploads-ssh.sh -r rclone:uploads snapshots'
+docker exec csereal_ops sh -c '… restore latest --target /tmp/r --include "/uploads/files/<이름>"'
+```
+
+prod 를 잃었으면 새 호스트에 같은 키·비밀번호(비밀번호 관리자)를 두고 같은 명령으로 `restore latest --target <앱 폴더>`.
+**복원해 보기 전까지는 백업이 있다고 말하지 않는다** — 설치 뒤 파일 하나를 꺼내 원본과 비교한다.

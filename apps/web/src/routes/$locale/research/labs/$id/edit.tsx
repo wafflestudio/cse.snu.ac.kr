@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router';
 import PageLayout from '@/components/layout/PageLayout';
 import { toast, toastError } from '@/components/ui/sonner';
 import { useLanguage } from '@/hooks/useLanguage';
@@ -96,7 +96,7 @@ export const Route = createFileRoute('/$locale/research/labs/$id/edit')({
     const id = parseInt(params.id, 10);
 
     if (!id || Number.isNaN(id)) {
-      throw new Response('Invalid ID', { status: 400 });
+      throw notFound();
     }
 
     const [lab, groupsKo, groupsEn, professorsKo, professorsEn] =
@@ -113,7 +113,7 @@ export const Route = createFileRoute('/$locale/research/labs/$id/edit')({
       ]);
 
     if (!lab || !lab.ko || !lab.en) {
-      throw new Response('Lab not found', { status: 404 });
+      throw notFound();
     }
 
     return {

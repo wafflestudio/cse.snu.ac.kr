@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import Fieldset from '@/components/form/Fieldset';
@@ -94,7 +94,7 @@ export const Route = createFileRoute('/$locale/about/directions/$id/edit')({
     const id = Number(params.id);
 
     if (!id || Number.isNaN(id)) {
-      throw new Response('Invalid ID', { status: 400 });
+      throw notFound();
     }
 
     const directions = await api
@@ -104,7 +104,7 @@ export const Route = createFileRoute('/$locale/about/directions/$id/edit')({
     const direction = directions.find((d) => d.id === id);
 
     if (!direction) {
-      throw new Response('Direction not found', { status: 404 });
+      throw notFound();
     }
 
     return { direction };
