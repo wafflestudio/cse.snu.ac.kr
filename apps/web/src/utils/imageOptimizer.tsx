@@ -123,8 +123,10 @@ async function fetchImageWithProdFallback(
   }
 
   if (!imageResponse.ok) {
+    // 원본이 없거나(4xx) 막힌 것은 우리 쪽 고장(502)이 아니다 — 없는 이미지는 404 로 답한다.
+    // 502 는 원본 서버가 5xx 를 낼 때만. 옛 본문엔 사라진 파일 주소가 많아 502 가 경보를 울리던 원인이었다.
     throw new Response(`Failed to fetch image: ${actualImageUrl}`, {
-      status: 502,
+      status: imageResponse.status < 500 ? 404 : 502,
     });
   }
 

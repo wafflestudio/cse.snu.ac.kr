@@ -71,6 +71,36 @@ test.describe('없는 경로는 404 상태를 반환한다', () => {
       404,
     );
   });
+
+  // 운영 로그에서 500 으로 나가던 주소들(2026-12). 크롤러·옛 링크가 계속 두드린다.
+  test('글 번호 자리에 숫자가 아닌 값이 와도 404 (500 아님)', async ({
+    request,
+  }) => {
+    // 라우트가 Response·Error 를 던지면 SSR 직렬화에 실패해 500 이 됐다.
+    for (const path of [
+      '/ko/community/notice/file-0.png',
+      '/ko/community/news/x',
+      '/ko/community/seminar/x',
+      '/en/people/faculty/7.md',
+      '/ko/people/staff/abc',
+      '/ko/research/labs/abc',
+    ]) {
+      expect((await request.get(path)).status(), path).toBe(404);
+    }
+  });
+
+  test('한글이 든 bare 옛 주소도 로케일을 붙여 넘긴다 (500 아님)', async ({
+    request,
+  }) => {
+    // Location 헤더에 한글이 그대로 들어가 리다이렉트가 500 이 되던 것.
+    const res = await request.get('/lab/시각-및-학습-연구실', {
+      maxRedirects: 0,
+    });
+    expect(res.status()).toBe(307);
+    expect(res.headers().location).toContain(
+      `/ko/lab/${encodeURIComponent('시각-및-학습-연구실')}`,
+    );
+  });
 });
 
 test.describe('관리자 페이지', () => {

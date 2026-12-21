@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 import dayjs from 'dayjs';
 import { api } from '@/utils/api';
 import { pageNumParam } from '@/utils/searchSchema';
@@ -113,7 +113,7 @@ export const Route = createFileRoute('/$locale/community/notice/$id')({
     const id = Number(params.id);
 
     if (!id || Number.isNaN(id)) {
-      throw new Response('Invalid ID', { status: 400 });
+      throw notFound();
     }
 
     const searchParams = new URLSearchParams();

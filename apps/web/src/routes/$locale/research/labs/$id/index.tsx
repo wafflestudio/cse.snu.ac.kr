@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { createFileRoute, Link, notFound } from '@tanstack/react-router';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import PageLayout from '@/components/layout/PageLayout';
 import ArrowLink from '@/components/ui/ArrowLink';
@@ -184,7 +184,7 @@ export const Route = createFileRoute('/$locale/research/labs/$id/')({
     const id = Number(params.id);
 
     if (!id || Number.isNaN(id)) {
-      throw new Response('Invalid ID', { status: 400 });
+      throw notFound();
     }
 
     const data = await api
@@ -192,7 +192,7 @@ export const Route = createFileRoute('/$locale/research/labs/$id/')({
       .json<ResearchLabWithLanguage>();
 
     const translation = data[locale];
-    if (!translation) throw new Response('Not Found', { status: 404 });
+    if (!translation) throw notFound();
 
     // 표시용으로 공유값과 해당 언어값을 합쳐 넘긴다.
     return {

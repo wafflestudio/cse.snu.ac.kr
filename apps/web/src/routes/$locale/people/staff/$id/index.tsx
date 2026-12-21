@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, notFound } from '@tanstack/react-router';
 import LoginVisible from '@/components/feature/auth/LoginVisible';
 import PageLayout from '@/components/layout/PageLayout';
 import Button from '@/components/ui/Button';
@@ -76,7 +76,7 @@ export const Route = createFileRoute('/$locale/people/staff/$id/')({
   loader: async ({ params }) => {
     const locale = params.locale === 'en' ? 'en' : 'ko';
     const id = Number(params.id);
-    if (Number.isNaN(id)) throw new Error('Invalid staff id');
+    if (Number.isNaN(id)) throw notFound();
 
     const data = await api.get(`v2/staff/${id}`).json<StaffWithLanguage>();
     const translation = data[locale];

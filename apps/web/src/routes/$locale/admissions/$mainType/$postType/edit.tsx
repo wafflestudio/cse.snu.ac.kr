@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, notFound, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import Fieldset from '@/components/form/Fieldset';
@@ -133,7 +133,7 @@ export const Route = createFileRoute(
     const config = ADMISSIONS_PAGES[mainType]?.[postType];
 
     if (!config) {
-      throw new Error(`Invalid admissions page: ${mainType}/${postType}`);
+      throw notFound();
     }
 
     const data = await api
